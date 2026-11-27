@@ -115,10 +115,16 @@ jobs:
           Write-Host $versionLine
           if ($versionLine -notmatch "ffmpeg version $([regex]::Escape($version))\b") { Fail "Unexpected ffmpeg version: $versionLine" }
 
-          # GitHub refuses files bigger than 100 MiB.
+          # ffmpeg.exe is stored compressed: GitHub refuses files bigger than 100 MiB (ffmpeg 9.1 is 105 MiB).
+          $packageDirectory = Join-Path $env:RUNNER_TEMP 'package'
+          New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
+          $package = Join-Path $packageDirectory 'ffmpeg.zip'
+          Compress-Archive -Path $exe.FullName -DestinationPath $package -CompressionLevel Optimal -Force
           $sizeMiB = [math]::Round($exe.Length / 1MB, 1)
-          Write-Host "ffmpeg.exe size: $sizeMiB MiB"
-          if ($exe.Length -ge 100MB) { Fail "ffmpeg.exe is $sizeMiB MiB: GitHub refuses files bigger than 100 MiB." }
+          $packageSizeMiB = [math]::Round((Get-Item $package).Length / 1MB, 1)
+          Write-Host "ffmpeg.exe size: $sizeMiB MiB, compressed: $packageSizeMiB MiB"
+          if ((Get-Item $package).Length -ge 100MB) { Fail "ffmpeg.zip is $packageSizeMiB MiB: GitHub refuses files bigger than 100 MiB." }
+          "package=$package" | Out-File $env:GITHUB_OUTPUT -Append
 
           "exe=$($exe.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
           "license=$($license.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
@@ -138,7 +144,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Copy-Item "${{ steps.download.outputs.exe }}" 'Middleware/ffmpeg/ffmpeg.exe' -Force
+          Copy-Item "${{ steps.download.outputs.package }}" 'Middleware/ffmpeg/ffmpeg.zip' -Force
+          if (Test-Path 'Middleware/ffmpeg/ffmpeg.exe') { git rm -q 'Middleware/ffmpeg/ffmpeg.exe' }
           if ("${{ steps.download.outputs.license }}") { Copy-Item "${{ steps.download.outputs.license }}" 'Middleware/ffmpeg/LICENSE' -Force }
           Set-Content -Path 'Middleware/ffmpeg/ffmpeg.version' -Value '${{ steps.download.outputs.version }}' -NoNewline:$false -Encoding ascii
 

@@ -427,8 +427,7 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>copy /Y "$(SolutionDir)Middleware\ffmpeg\ffmpeg.exe" "$(TargetDir)ffmpeg.exe"
-copy /Y "$(SolutionDir)Middleware\gs\gsdll64.dll" "$(TargetDir)gsdll64.dll"
+    <PostBuildEvent>copy /Y "$(SolutionDir)Middleware\gs\gsdll64.dll" "$(TargetDir)gsdll64.dll"
 copy /Y "$(SolutionDir)Middleware\gs\gswin64c.exe" "$(TargetDir)gswin64c.exe"
 copy /Y "$(ProjectDir)Settings.default.xml" "$(TargetDir)Settings.default.xml"
 REM Copy the satellite (translation) assemblies to the Languages folder: the installer installs this folder (its files are taken from the
@@ -438,6 +437,18 @@ robocopy "$(TargetDir)." "$(TargetDir)Languages" "$(TargetName).resources.dll" /
 if %25errorlevel%25 GEQ 8 exit %25errorlevel%25
 exit 0</PostBuildEvent>
   </PropertyGroup>
+  <!--
+    ffmpeg.exe is bigger than the 100 MB file size limit of GitHub: it is stored compressed in Middleware/ffmpeg/ffmpeg.zip
+    and extracted next to FileConverter.exe at build time (see .github/workflows/update-ffmpeg.yml to update it).
+  -->
+  <PropertyGroup>
+    <FFmpegMiddlewareDirectory>$(MSBuildProjectDirectory)\..\..\Middleware\ffmpeg\</FFmpegMiddlewareDirectory>
+  </PropertyGroup>
+  <Target Name="DeployFFmpeg" AfterTargets="CopyFilesToOutputDirectory">
+    <Unzip Condition="Exists('$(FFmpegMiddlewareDirectory)ffmpeg.zip')" SourceFiles="$(FFmpegMiddlewareDirectory)ffmpeg.zip" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+    <Copy Condition="!Exists('$(FFmpegMiddlewareDirectory)ffmpeg.zip')" SourceFiles="$(FFmpegMiddlewareDirectory)ffmpeg.exe" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+    <Error Condition="!Exists('$(TargetDir)ffmpeg.exe')" Text="ffmpeg.exe could not be deployed from $(FFmpegMiddlewareDirectory)." />
+  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

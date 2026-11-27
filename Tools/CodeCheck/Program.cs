@@ -375,7 +375,12 @@ namespace FileConverter.CodeCheck
             }
 
             // The middleware files copied by the post build event must exist.
-            foreach (string middleware in new[] { "Middleware/ffmpeg/ffmpeg.exe", "Middleware/gs/gsdll64.dll", "Middleware/gs/gswin64c.exe" })
+            if (!File.Exists(Path.Combine(root, "Middleware/ffmpeg/ffmpeg.zip")) && !File.Exists(Path.Combine(root, "Middleware/ffmpeg/ffmpeg.exe")))
+            {
+                Errors.Add("Middleware/ffmpeg/ffmpeg.zip (or ffmpeg.exe) is missing.");
+            }
+
+            foreach (string middleware in new[] { "Middleware/gs/gsdll64.dll", "Middleware/gs/gswin64c.exe" })
             {
                 if (!File.Exists(Path.Combine(root, middleware)))
                 {
