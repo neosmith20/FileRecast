@@ -1,0 +1,125 @@
+name: Build and check
+
+# Builds File Converter on Windows (application, shell extension and installer), runs the code analysis,
+# the static checks (Tools/CodeCheck), the ffmpeg smoke tests and the unit tests.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git reference to build.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-check:
+    name: Static checks (C# syntax, resources, presets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run CodeCheck
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet run -c Release --project Tools/CodeCheck -- . | tee codecheck.log
+          status=${PIPESTATUS[0]}
+          # Publish the errors as annotations.
+          grep '^error: ' codecheck.log | sed 's/^error: /::error title=CodeCheck::/' || true
+          exit $status
+
+  build:
+    name: Build (Release x64) and test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: msbuild FileConverter.sln -t:Restore -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo
+
+      - name: Build with code analysis
+        shell: pwsh
+        run: |
+          msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo `
+            "-flp:logfile=build.log;verbosity=normal" "-flp1:logfile=warnings.log;warningsonly"
+          $status = $LASTEXITCODE
+
+          # Summary of the compiler and analyzer warnings (they are reported, the build only fails on errors).
+          $warnings = Get-Content warnings.log -ErrorAction SilentlyContinue | Where-Object { $_ -match 'warning (\w+\d+)' } | Sort-Object -Unique
+          $byRule = $warnings | ForEach-Object { if ($_ -match 'warning (\w+\d+)') { $Matches[1] } } | Group-Object | Sort-Object Count -Descending
+          "## Build warnings: $($warnings.Count)" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "| Rule | Count |" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          "|---|---|" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          $byRule | ForEach-Object { "| $($_.Name) | $($_.Count) |" } | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          Write-Host "Build warnings by rule:"
+          $byRule | Format-Table Name, Count -AutoSize | Out-String | Write-Host
+          exit $status
+
+      - name: Check build output
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bin = 'Application/FileConverter/bin/x64/Release'
+          $failed = $false
+          function Fail([string]$message) { Write-Host "::error title=Build output::$message"; $script:failed = $true }
+
+          # Translations: the satellite assemblies must be real files in the Languages folder, and the application must know where they are.
+          $satellites = Get-ChildItem "$bin/Languages" -Recurse -Filter 'FileConverter.resources.dll' -ErrorAction SilentlyContinue
+          if ($satellites.Count -lt 20) { Fail "Only $($satellites.Count) translation assemblies found in $bin/Languages." }
+          $satellites | Where-Object { $_.Length -eq 0 } | ForEach-Object { Fail "Empty translation assembly: $($_.FullName)" }
+          if (-not (Select-String -Path "$bin/FileConverter.exe.config" -Pattern 'privatePath="Languages"' -Quiet)) { Fail 'FileConverter.exe.config does not declare the Languages probing path.' }
+          Write-Host "$($satellites.Count) translation assemblies."
+
+          # Every library of the application must be packaged by the installer.
+          # (Magick.NET also copies its x86 and arm64 native libraries: only the x64 one is needed.)
+          $product = Get-Content 'Installer/Product.wxs' -Raw
+          $notPackaged = @('Magick.Native-Q16-x86.dll', 'Magick.Native-Q16-arm64.dll')
+          Get-ChildItem $bin -File | Where-Object { $_.Extension -in '.dll', '.exe', '.config' -and $_.Name -notlike '*.vshost.*' -and $_.Name -notin $notPackaged } | ForEach-Object {
+            if ($product -notmatch [regex]::Escape("TargetDir)$($_.Name)")) { Fail "$($_.Name) is not packaged by Installer/Product.wxs." }
+          }
+
+          $msi = Get-ChildItem 'Installer/bin/x64/Release' -Filter '*.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $msi) { Fail 'The installer (msi) was not generated.' } else { Write-Host "Installer: $($msi.Name) ($([math]::Round($msi.Length / 1MB, 1)) MB)" }
+
+          if ($failed) { exit 1 }
+
+      - name: ffmpeg smoke tests
+        shell: pwsh
+        run: |
+          ./Tools/ffmpeg-smoke-test.ps1 -FFmpeg Application/FileConverter/bin/x64/Release/ffmpeg.exe | Tee-Object -Variable output
+          $status = $LASTEXITCODE
+          $output | Select-String -Pattern '^FAIL\s+(.*)$' | ForEach-Object { Write-Host "::error title=ffmpeg smoke test::$($_.Matches[0].Groups[1].Value)" }
+          exit $status
+
+      - name: Unit tests (output path templates)
+        shell: powershell
+        run: |
+          ./Tests/PathHelpers.Tests.ps1 -Executable Application/FileConverter/bin/x64/Release/FileConverter.exe
+
+      - name: Upload installer
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileConverter-setup
+          path: Installer/bin/x64/Release/*.msi
+          if-no-files-found: error

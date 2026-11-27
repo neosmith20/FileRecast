@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Static checks for the File Converter sources (runs on Windows, Linux and macOS):
+    C# syntax (C# 7.3, the language version used by the .NET Framework projects), project/resource consistency,
+    XML validity and default presets. See README.md in this folder to run it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Normal builds get Roslyn from NuGet. Offline builds can use the compiler shipped with the .NET SDK instead: -p:LocalRoslynPath=<sdk>/Roslyn/bincore -->
+  <ItemGroup Condition="'$(LocalRoslynPath)' == ''">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LocalRoslynPath)' != ''">
+    <Reference Include="Microsoft.CodeAnalysis">
+      <HintPath>$(LocalRoslynPath)/Microsoft.CodeAnalysis.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(LocalRoslynPath)/Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

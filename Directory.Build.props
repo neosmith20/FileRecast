@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Optional code analysis, used by the continuous integration (.github/workflows/build.yml).
+    Enable it locally with: msbuild FileConverter.sln /p:FileConverterCodeAnalysis=true
+  -->
+  <PropertyGroup Condition="'$(FileConverterCodeAnalysis)' == 'true' And '$(MSBuildProjectExtension)' == '.csproj'">
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <ReportAnalyzer>true</ReportAnalyzer>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(FileConverterCodeAnalysis)' == 'true' And '$(MSBuildProjectExtension)' == '.csproj' And '$(MSBuildProjectName)' != 'CodeCheck'">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+</Project>

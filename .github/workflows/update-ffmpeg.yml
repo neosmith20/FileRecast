@@ -1,0 +1,147 @@
+name: Update ffmpeg
+
+# Downloads a Windows ffmpeg "essentials" build from gyan.dev (the build already used by File Converter),
+# verifies its SHA-256 checksum, checks it with the smoke tests, commits it in Middleware/ffmpeg, then builds everything.
+#
+# Two ways to run it:
+# - change the version written in Middleware/ffmpeg/ffmpeg.version and push it on the integration branch,
+# - or run it manually from the Actions tab (Update ffmpeg > Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'ffmpeg version (for example 9.0.1). Empty: use Middleware/ffmpeg/ffmpeg.version. "latest": latest gyan.dev release.'
+        required: false
+        default: ''
+      sha256:
+        description: 'Expected SHA-256 of the essentials zip. Optional when the version is the latest gyan.dev release (its published checksum is used).'
+        required: false
+        default: ''
+  push:
+    branches: [integration]
+    paths: ['Middleware/ffmpeg/ffmpeg.version']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ffmpeg
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Download, verify and commit ffmpeg
+    runs-on: windows-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Download and verify ffmpeg
+        id: download
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_SHA256: ${{ github.event.inputs.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          function Fail([string]$message) { Write-Host "::error title=Update ffmpeg::$message"; exit 1 }
+
+          $latest = (Invoke-RestMethod 'https://www.gyan.dev/ffmpeg/builds/release-version').Trim()
+          $version = "$env:INPUT_VERSION".Trim()
+          if (-not $version) { $version = (Get-Content 'Middleware/ffmpeg/ffmpeg.version' -TotalCount 1).Trim() }
+          if ($version -eq 'latest') { $version = $latest }
+          if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { Fail "Invalid ffmpeg version '$version'." }
+          Write-Host "Requested ffmpeg $version (latest gyan.dev release: $latest)."
+
+          $zipName = "ffmpeg-$version-essentials_build.zip"
+          $zip = Join-Path $env:RUNNER_TEMP $zipName
+          $urls = @(
+            "https://github.com/GyanD/codexffmpeg/releases/download/$version/$zipName",
+            "https://www.gyan.dev/ffmpeg/builds/packages/$zipName"
+          )
+          $downloaded = $false
+          foreach ($url in $urls) {
+            try {
+              Write-Host "Download $url"
+              Invoke-WebRequest -Uri $url -OutFile $zip
+              $downloaded = $true
+              break
+            } catch {
+              Write-Host "  failed: $($_.Exception.Message)"
+            }
+          }
+          if (-not $downloaded) { Fail "Can't download $zipName." }
+
+          # Checksum verification.
+          $actualHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = "$env:INPUT_SHA256".Trim().ToLowerInvariant()
+          if (-not $expectedHash) {
+            if ($version -ne $latest) { Fail "ffmpeg $version is not the latest gyan.dev release ($latest): give its SHA-256 checksum as input." }
+            $expectedHash = ((Invoke-RestMethod 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256').Trim() -split '\s+')[0].ToLowerInvariant()
+          }
+          if ($actualHash -ne $expectedHash) { Fail "Checksum mismatch for $zipName. Expected $expectedHash, got $actualHash." }
+          Write-Host "SHA-256 verified: $actualHash"
+
+          $extract = Join-Path $env:RUNNER_TEMP 'ffmpeg'
+          Expand-Archive $zip -DestinationPath $extract -Force
+          $exe = Get-ChildItem $extract -Recurse -Filter 'ffmpeg.exe' | Select-Object -First 1
+          $license = Get-ChildItem $extract -Recurse -Filter 'LICENSE*' | Select-Object -First 1
+          if (-not $exe) { Fail 'ffmpeg.exe not found in the archive.' }
+
+          $versionLine = (& $exe.FullName -hide_banner -version | Select-Object -First 1)
+          Write-Host $versionLine
+          if ($versionLine -notmatch "ffmpeg version $([regex]::Escape($version))\b") { Fail "Unexpected ffmpeg version: $versionLine" }
+
+          # GitHub refuses files bigger than 100 MiB.
+          $sizeMiB = [math]::Round($exe.Length / 1MB, 1)
+          Write-Host "ffmpeg.exe size: $sizeMiB MiB"
+          if ($exe.Length -ge 100MB) { Fail "ffmpeg.exe is $sizeMiB MiB: GitHub refuses files bigger than 100 MiB." }
+
+          "exe=$($exe.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
+          "license=$($license.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File $env:GITHUB_OUTPUT -Append
+          "sha256=$actualHash" | Out-File $env:GITHUB_OUTPUT -Append
+
+      - name: Smoke tests with the new ffmpeg
+        shell: pwsh
+        run: |
+          ./Tools/ffmpeg-smoke-test.ps1 -FFmpeg "${{ steps.download.outputs.exe }}" | Tee-Object -Variable output
+          $status = $LASTEXITCODE
+          $output | Select-String -Pattern '^FAIL\s+(.*)$' | ForEach-Object { Write-Host "::error title=ffmpeg smoke test::$($_.Matches[0].Groups[1].Value)" }
+          exit $status
+
+      - name: Commit the new ffmpeg
+        id: commit
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item "${{ steps.download.outputs.exe }}" 'Middleware/ffmpeg/ffmpeg.exe' -Force
+          if ("${{ steps.download.outputs.license }}") { Copy-Item "${{ steps.download.outputs.license }}" 'Middleware/ffmpeg/LICENSE' -Force }
+          Set-Content -Path 'Middleware/ffmpeg/ffmpeg.version' -Value '${{ steps.download.outputs.version }}' -NoNewline:$false -Encoding ascii
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Middleware/ffmpeg
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'ffmpeg is already up to date.'
+            "sha=$(git rev-parse HEAD)" | Out-File $env:GITHUB_OUTPUT -Append
+            exit 0
+          }
+
+          git commit -m "Update ffmpeg to ${{ steps.download.outputs.version }} (gyan.dev essentials build)" -m "SHA-256 of the downloaded archive: ${{ steps.download.outputs.sha256 }}"
+          git push origin HEAD:${{ github.ref_name }}
+          "sha=$(git rev-parse HEAD)" | Out-File $env:GITHUB_OUTPUT -Append
+
+  build:
+    name: Build with the new ffmpeg
+    needs: update
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+    permissions:
+      contents: read
