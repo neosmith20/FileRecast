@@ -64,7 +64,7 @@ Ghostscript (used to read PDF files) comes from the official Artifex releases. W
 
 ### Updating ffmpeg
 
-ffmpeg comes from the [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) "essentials" builds. `ffmpeg.exe` is bigger than the 100 MB file limit of GitHub, so it is stored compressed in `Middleware/ffmpeg/ffmpeg.zip` and extracted next to `FileConverter.exe` by the build. To update it, write the new version in `Middleware/ffmpeg/ffmpeg.version` and push it on the integration branch (or run the "Update ffmpeg" workflow from the Actions tab): the [update workflow](.github/workflows/update-ffmpeg.yml) downloads it, verifies its SHA-256 checksum, runs the smoke tests, commits it and builds everything.
+ffmpeg comes from the [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) "essentials" builds. `ffmpeg.exe` is bigger than the 100 MB file limit of GitHub, so it is stored compressed in `Middleware/ffmpeg/ffmpeg.zip` and extracted next to `FileConverter.exe` by the build. To update it, write the new version in `Middleware/ffmpeg/ffmpeg.version` and push it (or run the "Update ffmpeg" workflow from the Actions tab): the [update workflow](.github/workflows/update-ffmpeg.yml) downloads it, verifies its SHA-256 checksum, runs the smoke tests, commits it and builds everything.
 
 ## Thanks
 

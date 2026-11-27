@@ -38,7 +38,7 @@
 - Fixes: Settings file could be corrupted if the application was closed while saving.
 - Fixes: Gimp (xcf) files could not be selected in the preset input types.
 - Fixes: Italian and Simplified/Traditional Chinese translation updates (thanks to speedlorenzo12, sr093906 and info2511) (github PR #712, #698, #763).
-- Tech: Update ffmpeg to v9.1, Magick.NET to v14.17 and Ghostscript to v10.07 (fixes known ImageMagick and Ghostscript vulnerabilities).
+- Tech: Update ffmpeg to v9.1, Magick.NET to v14.17 and Ghostscript to v10.08 (fixes known ImageMagick and Ghostscript vulnerabilities).
 - Tech: Update checks, project and bug report links now point to the neosmith20/FileConverter fork.
 - Tech: Continuous integration on GitHub Actions: Windows build of the application and the installer, code analysis, static checks (Tools/CodeCheck), ffmpeg smoke tests and unit tests.
 

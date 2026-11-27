@@ -18,7 +18,7 @@ on:
         required: false
         default: ''
   push:
-    branches: [main, integration]
+    branches: [main]
     paths: ['Middleware/ffmpeg/ffmpeg.version', '.github/workflows/update-ffmpeg.yml']
 
 permissions:
