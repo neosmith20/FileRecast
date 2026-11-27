@@ -1659,5 +1659,50 @@ namespace FileConverter.Properties {
                 return ResourceManager.GetString("ProgressiveJpegTooltip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Theme {
+            get {
+                return ResourceManager.GetString("Theme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Same as Windows.
+        /// </summary>
+        public static string ThemeSystemName {
+            get {
+                return ResourceManager.GetString("ThemeSystemName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string ThemeLightName {
+            get {
+                return ResourceManager.GetString("ThemeLightName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string ThemeDarkName {
+            get {
+                return ResourceManager.GetString("ThemeDarkName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applies the next time File Converter opens..
+        /// </summary>
+        public static string ThemeHelp {
+            get {
+                return ResourceManager.GetString("ThemeHelp", resourceCulture);
+            }
+        }
     }
 }

@@ -371,6 +371,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Label Grid.Row="0" Grid.Column="0" Content="{x:Static project:Resources.Language}" HorizontalAlignment="Right" Margin="0,0,5,0"/>
@@ -414,6 +415,20 @@
 
                     <Label Grid.Row="7" Grid.Column="0" Content="{x:Static project:Resources.AutoRetrySoftwareEncodingOnGpuFailureLabel}" HorizontalAlignment="Right" Margin="0,0,5,0"/>
                     <CheckBox Grid.Row="7" Grid.Column="1" IsChecked="{Binding Settings.AutoRetrySoftwareEncodingOnGpuFailure, Mode=TwoWay}" Margin="0,5,0,5" />
+
+                    <Label Grid.Row="8" Grid.Column="0" Content="{x:Static project:Resources.Theme}" HorizontalAlignment="Right" Margin="0,0,5,0"/>
+                    <DockPanel Grid.Row="8" Grid.Column="1" Margin="0,0,0,1">
+                        <ComboBox ItemsSource="{Binding ApplicationThemes, Mode=OneTime}" Width="250"
+                                  SelectedValue="{Binding Settings.Theme, Mode=TwoWay}"
+                                  ToolTip="{x:Static project:Resources.ThemeHelp}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Converter={StaticResource ApplicationThemeToString}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{x:Static project:Resources.ThemeHelp}" Foreground="{DynamicResource LighterForegroundBrush}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </DockPanel>
                 </Grid>
             </TabItem>
 

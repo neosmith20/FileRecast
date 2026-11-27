@@ -92,6 +92,10 @@
     <SolidColorBrush x:Key="LightForegroundBrush" Color="{StaticResource LightForegroundColor}" />
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="{StaticResource AccentForegroundColor}" />
     <SolidColorBrush x:Key="ErrorForegroundBrush" Color="{StaticResource ErrorForegroundColor}" />
+
+    <!-- Conversion job texts (main window) -->
+    <SolidColorBrush x:Key="JobTitle_ForegroundBrush" Color="#DD000000" />
+    <SolidColorBrush x:Key="JobDetail_ForegroundBrush" Color="#AA000000" />
     
 </ResourceDictionary>
     

@@ -86,7 +86,6 @@
     <PackagePublisher Condition="'$(PackagePublisher)' == ''">CN=File Converter, O=neosmith20, OID.2.25.311729368913984317654407730594956997722=1</PackagePublisher>
     <PackageVersion Condition="'$(PackageVersion)' == ''">2.4.0.0</PackageVersion>
     <PackageLayoutDir>$(IntDir)PackageLayout\</PackageLayoutDir>
-    <MakeAppxPath Condition="'$(MakeAppxPath)' == ''">$(WindowsSdkVerBinPath)x64\makeappx.exe</MakeAppxPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageAsset Include="Package\Assets\*.png" />
@@ -100,7 +99,22 @@
     <Copy SourceFiles="@(PackageAsset)" DestinationFolder="$(PackageLayoutDir)Assets" />
     <!-- The manifest contains no ';' (WriteLinesToFile would split the lines there). -->
     <WriteLinesToFile File="$(PackageLayoutDir)AppxManifest.xml" Lines="$(ManifestContent)" Overwrite="true" Encoding="utf-8" />
-    <Error Condition="!Exists('$(MakeAppxPath)')" Text="MakeAppx not found ($(MakeAppxPath)): install the Windows SDK." />
+    <!-- MakeAppx comes with the Windows SDK: the version used by this project first, otherwise any installed version. -->
+    <PropertyGroup>
+      <MakeAppxPath Condition="'$(MakeAppxPath)' == '' And '$(WindowsSdkVerBinPath)' != '' And Exists('$(WindowsSdkVerBinPath)x64\makeappx.exe')">$(WindowsSdkVerBinPath)x64\makeappx.exe</MakeAppxPath>
+      <SdkRootForMakeAppx Condition="'$(WindowsSdkDir)' != ''">$(WindowsSdkDir)</SdkRootForMakeAppx>
+      <SdkRootForMakeAppx Condition="'$(SdkRootForMakeAppx)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Kits\Installed Roots', 'KitsRoot10', null, RegistryView.Registry32, RegistryView.Default))</SdkRootForMakeAppx>
+      <SdkRootForMakeAppx Condition="'$(SdkRootForMakeAppx)' == ''">$(MSBuildProgramFiles32)\Windows Kits\10\</SdkRootForMakeAppx>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(MakeAppxPath)' == ''">
+      <MakeAppxCandidate Include="$(SdkRootForMakeAppx)bin\x64\makeappx.exe;$(SdkRootForMakeAppx)bin\10.*\x64\makeappx.exe" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(MakeAppxPath)' == '' And '@(MakeAppxCandidate)' != ''">
+      <!-- Batching over the candidates: the last one wins (any installed SDK version works). -->
+      <MakeAppxPath>%(MakeAppxCandidate.FullPath)</MakeAppxPath>
+    </PropertyGroup>
+    <Message Importance="normal" Text="MakeAppx: $(MakeAppxPath)" />
+    <Error Condition="'$(MakeAppxPath)' == '' Or !Exists('$(MakeAppxPath)')" Text="MakeAppx not found ($(MakeAppxPath)): install the Windows SDK." />
     <Exec Command="&quot;$(MakeAppxPath)&quot; pack /o /nv /d &quot;$(PackageLayoutDir.TrimEnd('\'))&quot; /p &quot;$(OutDir)FileConverterShell.msix&quot;" />
   </Target>
 </Project>

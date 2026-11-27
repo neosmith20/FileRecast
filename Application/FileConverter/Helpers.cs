@@ -348,6 +348,91 @@ namespace FileConverter
             }
         }
 
+        public static IEnumerable<CultureInfo> GetSupportedCultures()
+        {
+            // Get all cultures.
+            CultureInfo[] cultures = CultureInfo.GetCultures(CultureTypes.AllCultures);
+
+            // Find the location where application installed.
+            string exeLocation = Path.GetDirectoryName(Uri.UnescapeDataString(new UriBuilder(Assembly.GetExecutingAssembly().CodeBase).Path));
+
+            // Return all culture for which satellite folder found with culture code.
+            foreach (CultureInfo cultureInfo in cultures)
+            {
+                if (!string.IsNullOrEmpty(cultureInfo.Name) && Directory.Exists(Path.Combine(exeLocation, "Languages", cultureInfo.Name)))
+                {
+                    yield return cultureInfo;
+                }
+            }
+        }
+
+        public static bool IsOutputTypeCompatibleWithCategory(OutputType outputType, string category)
+        {
+            if (category == InputCategoryNames.Misc)
+            {
+                // Misc category contains unsorted input extensions, so we consider that they are compatible to be tolerant.
+                return true;
+            }
+
+            switch (outputType)
+            {
+                case OutputType.Aac:
+                case OutputType.Alac:
+                case OutputType.Flac:
+                case OutputType.Mp3:
+                case OutputType.Ogg:
+                case OutputType.Wav:
+                    return category == InputCategoryNames.Audio || category == InputCategoryNames.Video;
+
+                case OutputType.Avi:
+                case OutputType.Mkv:
+                case OutputType.Mp4:
+                case OutputType.Ogv:
+                case OutputType.Webm:
+                case OutputType.AnimatedWebp:
+                    return category == InputCategoryNames.Video || category == InputCategoryNames.AnimatedImage;
+
+                case OutputType.Avif:
+                case OutputType.Bmp:
+                case OutputType.Ico:
+                case OutputType.Jpg:
+                case OutputType.Png:
+                case OutputType.Tiff:
+                case OutputType.Webp:
+                    return category == InputCategoryNames.Image || category == InputCategoryNames.Document || category == InputCategoryNames.AnimatedImage;
+
+                case OutputType.Gif:
+                    return category == InputCategoryNames.Image || category == InputCategoryNames.Video || category == InputCategoryNames.AnimatedImage;
+
+                case OutputType.Pdf:
+                    return category == InputCategoryNames.Image || category == InputCategoryNames.Document;
+
+                case OutputType.Docx:
+                    return category == InputCategoryNames.Document;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Checks whether a specific input extension can be converted to the given output type.
+        /// This is stricter than <see cref="IsOutputTypeCompatibleWithCategory"/> for output types that only support a part of a category.
+        /// </summary>
+        /// <param name="outputType">The output type.</param>
+        /// <param name="extension">The input extension (lowercase, without dot).</param>
+        /// <returns>True if the extension can be converted.</returns>
+        public static bool IsOutputTypeCompatibleWithExtension(OutputType outputType, string extension)
+        {
+            if (outputType == OutputType.Docx)
+            {
+                // Only Word is able to produce docx documents.
+                return Helpers.GetOfficeApplicationCompatibleWithExtension(extension) == ConversionJob_Office.ApplicationName.Word;
+            }
+
+            return Helpers.IsOutputTypeCompatibleWithCategory(outputType, Helpers.GetExtensionCategory(extension));
+        }
+
         public static Thread InstantiateThread(string name, ThreadStart threadStart)
         {
             ISettingsService settingsService = Ioc.Default.GetRequiredService<ISettingsService>();

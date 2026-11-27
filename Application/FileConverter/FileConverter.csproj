@@ -156,6 +156,7 @@
     <Compile Include="Services\UpgradeService.cs" />
     <Compile Include="Services\UpgradeVersionDescription.cs" />
     <Compile Include="ValueConverters\HardwareAccelerationModeToString.cs" />
+    <Compile Include="ValueConverters\ApplicationThemeToString.cs" />
     <Compile Include="ValueConverters\ConversionJobsToProgressState.cs" />
     <Compile Include="ValueConverters\ApplicationVersionToApplicationName.cs" />
     <Compile Include="ConversionPreset\ConversionPreset.cs" />
@@ -180,6 +181,8 @@
     <Compile Include="ValueConverters\Generic\StringToValueType.cs" />
     <Compile Include="ValueConverters\InputTypesToBool.cs" />
     <Compile Include="Settings.cs" />
+    <Compile Include="ApplicationTheme.cs" />
+    <Compile Include="Views\ThemeManager.cs" />
     <Compile Include="ValueConverters\OutputTypeToVisibility.cs" />
     <Compile Include="ValueConverters\Generic\StringToEnum.cs" />
     <Compile Include="ValueConverters\Generic\ValueConverterGroup.cs" />
@@ -245,6 +248,14 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\Resources\Colors.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Resources\Colors.Dark.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Resources\DarkControls.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

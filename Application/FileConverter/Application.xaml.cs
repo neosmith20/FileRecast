@@ -92,6 +92,13 @@ namespace FileConverter
 
             this.Initialize();
 
+            // Light or dark theme, chosen before the first window opens (not needed for the command line only operations).
+            if (this.showHelp || this.needToRunConversionThread || this.showSettings || this.verbose)
+            {
+                ISettingsService themeSettingsService = Ioc.Default.GetRequiredService<ISettingsService>();
+                ThemeManager.Apply(this, themeSettingsService.Settings?.Theme ?? ApplicationTheme.System);
+            }
+
             // Navigate to the wanted view.
             INavigationService navigationService = Ioc.Default.GetRequiredService<INavigationService>();
 

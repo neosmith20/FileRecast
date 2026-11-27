@@ -661,4 +661,19 @@ use maj for uppercase version</value>
   <data name="ProgressiveJpegTooltip" xml:space="preserve">
     <value>Progressive images are displayed progressively while they load (useful for the web).</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThemeSystemName" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="ThemeLightName" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDarkName" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ThemeHelp" xml:space="preserve">
+    <value>Applies the next time File Converter opens.</value>
+  </data>
 </root>

@@ -47,6 +47,13 @@ namespace FileConverter.ViewModels
 
         private ListCollectionView outputTypes;
         private CultureInfo[] supportedCultures;
+        private ApplicationTheme[] applicationThemes =
+        {
+            ApplicationTheme.System,
+            ApplicationTheme.Light,
+            ApplicationTheme.Dark,
+        };
+
         private Helpers.HardwareAccelerationMode[] hardwareAccelerationModes =
         {
             Helpers.HardwareAccelerationMode.Off,
@@ -242,6 +249,16 @@ namespace FileConverter.ViewModels
             set
             {
                 this.supportedCultures = value;
+                this.OnPropertyChanged();
+            }
+        }
+
+        public ApplicationTheme[] ApplicationThemes
+        {
+            get => this.applicationThemes;
+            set
+            {
+                this.applicationThemes = value;
                 this.OnPropertyChanged();
             }
         }

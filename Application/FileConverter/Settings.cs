@@ -24,6 +24,7 @@ namespace FileConverter
         private bool copyFilesInClipboardAfterConversion = false;
         private Helpers.HardwareAccelerationMode hardwareAccelerationMode = Helpers.HardwareAccelerationMode.Off;
         private bool autoRetrySoftwareEncodingOnGpuFailure = true;
+        private ApplicationTheme theme = ApplicationTheme.System;
 
         public ConversionPreset GetPresetFromName(string presetName)
         {
@@ -253,6 +254,24 @@ namespace FileConverter
             set
             {
                 this.autoRetrySoftwareEncodingOnGpuFailure = value;
+                this.OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the color theme of the windows (applied when the application starts).
+        /// </summary>
+        [XmlElement]
+        public ApplicationTheme Theme
+        {
+            get
+            {
+                return this.theme;
+            }
+
+            set
+            {
+                this.theme = value;
                 this.OnPropertyChanged();
             }
         }
