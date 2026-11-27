@@ -4,7 +4,7 @@ name: Update ffmpeg
 # verifies its SHA-256 checksum, checks it with the smoke tests, commits it in Middleware/ffmpeg, then builds everything.
 #
 # Two ways to run it:
-# - change the version written in Middleware/ffmpeg/ffmpeg.version and push it on the integration branch,
+# - change the version written in Middleware/ffmpeg/ffmpeg.version and push it,
 # - or run it manually from the Actions tab (Update ffmpeg > Run workflow).
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ on:
         required: false
         default: ''
   push:
-    branches: [integration]
+    branches: [main, integration]
     paths: ['Middleware/ffmpeg/ffmpeg.version', '.github/workflows/update-ffmpeg.yml']
 
 permissions:
@@ -167,6 +167,7 @@ jobs:
     name: Build with the new ffmpeg
     needs: update
     uses: ./.github/workflows/build.yml
+    secrets: inherit
     with:
       ref: ${{ needs.update.outputs.sha }}
     permissions:

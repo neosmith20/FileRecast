@@ -47,6 +47,10 @@ jobs:
   build:
     name: Build (Release x64) and test
     runs-on: windows-latest
+    env:
+      # Code signing (Azure Artifact Signing, formerly Trusted Signing) switches on when its credentials are configured,
+      # see "Code signing" in README.md. Without them, unsigned binaries and installer are produced.
+      SIGNING_ENABLED: ${{ secrets.AZURE_CLIENT_ID != '' && vars.SIGNING_ENDPOINT != '' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -78,6 +82,65 @@ jobs:
           Write-Host "Build warnings by rule:"
           $byRule | Format-Table Name, Count -AutoSize | Out-String | Write-Host
           exit $status
+
+      - name: Stage the binaries to sign
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path to-sign -Force | Out-Null
+          Copy-Item 'Application/FileConverter/bin/x64/Release/FileConverter.exe', 'Application/FileConverter/bin/x64/Release/FileConverterExtension.dll' to-sign
+
+      - name: Sign the binaries
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\to-sign
+          files-folder-filter: exe,dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Rebuild the installer with the signed binaries
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          # Put the signed files in the output and intermediate folders (so MSBuild does not copy the unsigned ones back),
+          # then package them without rebuilding the referenced projects.
+          foreach ($file in Get-ChildItem to-sign) {
+            Copy-Item $file.FullName "Application/FileConverter/bin/x64/Release/$($file.Name)" -Force
+            Get-ChildItem Application -Recurse -Filter $file.Name | Where-Object { $_.FullName -match '\\obj\\' } | ForEach-Object { Copy-Item $file.FullName $_.FullName -Force }
+          }
+          New-Item -ItemType Directory -Path msi-to-sign -Force | Out-Null
+          msbuild Installer/Installer.wixproj -p:Configuration=Release -p:Platform=x64 "-p:SolutionDir=$PWD\" -p:BuildProjectReferences=false -v:minimal -nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item Installer/bin/x64/Release/*.msi msi-to-sign
+
+      - name: Sign the installer
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\msi-to-sign
+          files-folder-filter: msi
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Use the signed installer
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: Copy-Item msi-to-sign/*.msi Installer/bin/x64/Release/ -Force
 
       - name: Check build output
         shell: pwsh

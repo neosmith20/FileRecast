@@ -17,11 +17,8 @@ namespace FileConverter.Services
 
     public class UpgradeService : ObservableObject, IUpgradeService
     {
-#if DEBUG
-        private const string BaseURI = "https://raw.githubusercontent.com/Tichau/FileConverter/integration/";
-#else
-        private const string BaseURI = "https://raw.githubusercontent.com/Tichau/FileConverter/master/";
-#endif
+        // Update feed (version.xml and CHANGELOG.md) of the neosmith20 fork, updated by .github/workflows/release.yml.
+        private const string BaseURI = "https://raw.githubusercontent.com/neosmith20/FileConverter/main/";
 
         [NotNull]
         private readonly WebClient webClient = new WebClient();

@@ -1,0 +1,146 @@
+name: Update Ghostscript
+
+# Downloads the official 64-bit Windows Ghostscript installer published by Artifex on GitHub
+# (ArtifexSoftware/ghostpdl-downloads), verifies it (GitHub SHA-256 digest + Artifex Authenticode signature),
+# extracts gsdll64.dll and gswin64c.exe, tests them, commits them in Middleware/gs, then builds everything.
+#
+# Run it by writing a version (for example 10.07.1, or "latest") in Middleware/gs/ghostscript.version and pushing it,
+# or from the Actions tab (Update Ghostscript > Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Ghostscript version (for example 10.07.1). Empty: use Middleware/gs/ghostscript.version. "latest": latest release.'
+        required: false
+        default: ''
+  push:
+    branches: [main, integration]
+    paths: ['Middleware/gs/ghostscript.version', '.github/workflows/update-ghostscript.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ghostscript
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Download, verify and commit Ghostscript
+    runs-on: windows-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Download and verify Ghostscript
+        id: download
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          function Fail([string]$message) { Write-Host "::error title=Update Ghostscript::$message"; exit 1 }
+
+          $version = "$env:INPUT_VERSION".Trim()
+          if (-not $version) { $version = (Get-Content 'Middleware/gs/ghostscript.version' -TotalCount 1).Trim() }
+
+          if ($version -eq 'latest') {
+            $release = gh api repos/ArtifexSoftware/ghostpdl-downloads/releases/latest | ConvertFrom-Json
+          } else {
+            if ($version -notmatch '^(\d+)\.(\d{2})\.(\d+)$') { Fail "Invalid Ghostscript version '$version' (expected for example 10.07.1)." }
+            $tag = 'gs' + $Matches[1] + $Matches[2] + $Matches[3]
+            $release = gh api "repos/ArtifexSoftware/ghostpdl-downloads/releases/tags/$tag" | ConvertFrom-Json
+          }
+          if (-not $release -or $release.prerelease) { Fail "Ghostscript release '$version' not found (or is a pre-release)." }
+
+          $asset = $release.assets | Where-Object { $_.name -match '^gs\d+w64\.exe$' } | Select-Object -First 1
+          if (-not $asset) { Fail "No 64-bit Windows installer in release $($release.tag_name)." }
+          Write-Host "Release $($release.tag_name): $($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)"
+
+          $installer = Join-Path $env:RUNNER_TEMP $asset.name
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $installer
+
+          # 1. Integrity: SHA-256 digest recorded by GitHub when Artifex uploaded the file.
+          $actualHash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($asset.digest) {
+            $expectedHash = ($asset.digest -replace '^sha256:', '').ToLowerInvariant()
+            if ($actualHash -ne $expectedHash) { Fail "SHA-256 mismatch: expected $expectedHash, got $actualHash." }
+            Write-Host "SHA-256 verified against the GitHub release digest: $actualHash"
+          } else {
+            Write-Host "::warning title=Update Ghostscript::The release has no published digest, only the signature is verified."
+          }
+
+          # 2. Authenticity: the installer must carry a valid Authenticode signature from Artifex.
+          $signature = Get-AuthenticodeSignature $installer
+          Write-Host "Signature: $($signature.Status), $($signature.SignerCertificate.Subject)"
+          if ($signature.Status -ne 'Valid') { Fail "Invalid installer signature: $($signature.Status) $($signature.StatusMessage)" }
+          if ($signature.SignerCertificate.Subject -notmatch 'Artifex') { Fail "Unexpected signer: $($signature.SignerCertificate.Subject)" }
+
+          # Extract (NSIS installer) without running it.
+          $extract = Join-Path $env:RUNNER_TEMP 'gs'
+          & 7z x $installer "-o$extract" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { Fail '7-Zip could not extract the installer.' }
+          $dll = Get-ChildItem $extract -Recurse -Filter 'gsdll64.dll' | Select-Object -First 1
+          $exe = Get-ChildItem $extract -Recurse -Filter 'gswin64c.exe' | Select-Object -First 1
+          if (-not $dll -or -not $exe) { Fail 'gsdll64.dll or gswin64c.exe not found in the installer.' }
+          foreach ($file in $dll, $exe) {
+            $fileSignature = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($fileSignature.Status) $($fileSignature.SignerCertificate.Subject)"
+          }
+
+          $versionLine = (& $exe.FullName -v | Select-Object -First 1)
+          Write-Host $versionLine
+          if ($versionLine -notmatch 'Ghostscript (\d+\.\d+\.\d+)') { Fail "Unexpected version output: $versionLine" }
+          $resolvedVersion = $Matches[1]
+
+          # Smoke test: create a PDF, then render it to PNG (what ImageMagick does for PDF to image conversions).
+          $test = Join-Path $env:RUNNER_TEMP 'gstest'
+          New-Item -ItemType Directory -Path $test -Force | Out-Null
+          & $exe.FullName -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite "-sOutputFile=$test\test.pdf" -c "/Helvetica findfont 24 scalefont setfont 72 720 moveto (File Converter) show showpage"
+          & $exe.FullName -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=png16m -r96 "-sOutputFile=$test\page%d.png" "$test\test.pdf"
+          if (-not (Test-Path "$test\page1.png")) { Fail 'Ghostscript smoke test failed (PDF to PNG).' }
+          Write-Host 'Ghostscript smoke test passed.'
+
+          "dll=$($dll.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
+          "exe=$($exe.FullName)" | Out-File $env:GITHUB_OUTPUT -Append
+          "version=$resolvedVersion" | Out-File $env:GITHUB_OUTPUT -Append
+          "sha256=$actualHash" | Out-File $env:GITHUB_OUTPUT -Append
+          "asset=$($asset.browser_download_url)" | Out-File $env:GITHUB_OUTPUT -Append
+
+      - name: Commit the new Ghostscript
+        id: commit
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item "${{ steps.download.outputs.dll }}" 'Middleware/gs/gsdll64.dll' -Force
+          Copy-Item "${{ steps.download.outputs.exe }}" 'Middleware/gs/gswin64c.exe' -Force
+          Set-Content -Path 'Middleware/gs/ghostscript.version' -Value '${{ steps.download.outputs.version }}' -Encoding ascii
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Middleware/gs
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'Ghostscript is already up to date.'
+            "sha=$(git rev-parse HEAD)" | Out-File $env:GITHUB_OUTPUT -Append
+            exit 0
+          }
+
+          git commit -m "Update Ghostscript to ${{ steps.download.outputs.version }}" -m "Source: ${{ steps.download.outputs.asset }}" -m "SHA-256 of the installer: ${{ steps.download.outputs.sha256 }} (Authenticode signature by Artifex verified)."
+          git push origin HEAD:${{ github.ref_name }}
+          "sha=$(git rev-parse HEAD)" | Out-File $env:GITHUB_OUTPUT -Append
+
+  build:
+    name: Build with the new Ghostscript
+    needs: update
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+    permissions:
+      contents: read

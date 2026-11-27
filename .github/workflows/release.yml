@@ -1,0 +1,94 @@
+name: Release
+
+# Publishes a release: push a tag named after the application version (for example v2.3 or v2.3.0).
+# It builds and tests everything (signed when code signing is configured), creates the GitHub release with the installer
+# and the change log, then updates version.xml on the default branch so the application proposes the update to its users.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and test
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      ref: ${{ github.sha }}
+    permissions:
+      contents: read
+
+  release:
+    name: Publish the release
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: FileConverter-setup
+          path: artifact
+
+      - name: Create the GitHub release
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Fail([string]$message) { Write-Host "::error title=Release::$message"; exit 1 }
+
+          $tag = '${{ github.ref_name }}'
+          if ($tag -notmatch '^v(\d+)\.(\d+)(?:\.(\d+))?$') { Fail "Tag '$tag' is not a version (expected v2.3 or v2.3.0)." }
+          $major = [int]$Matches[1]; $minor = [int]$Matches[2]; $patch = if ($Matches[3]) { [int]$Matches[3] } else { 0 }
+
+          # The tag must match the version compiled in the application (Application/FileConverter/Properties/AssemblyInfo.cs).
+          git fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
+          $assemblyInfo = git show "${tag}:Application/FileConverter/Properties/AssemblyInfo.cs"
+          if (-not ($assemblyInfo -match "AssemblyVersion\(""$major\.$minor\.$patch\.0""\)")) { Fail "The application version in AssemblyInfo.cs does not match the tag $tag." }
+
+          $displayVersion = if ($patch -eq 0) { "$major.$minor" } else { "$major.$minor.$patch" }
+          $msi = Get-ChildItem artifact -Filter '*.msi' | Select-Object -First 1
+          $assetName = "FileConverter-$displayVersion-x64-setup.msi"
+          Copy-Item $msi.FullName $assetName
+
+          # Release notes: the section of CHANGELOG.md for this version.
+          $changelog = (git show "${tag}:CHANGELOG.md") -join "`n"
+          $section = [regex]::Match($changelog, "(?ms)^## Version $([regex]::Escape($displayVersion))\s*\n(.*?)(?=^## Version |\z)").Groups[1].Value.Trim()
+          if (-not $section) { Fail "No '## Version $displayVersion' section in CHANGELOG.md." }
+          $signed = (Get-AuthenticodeSignature $assetName).Status -eq 'Valid'
+          if (-not $signed) { $section += "`n`n> The installer is not code-signed yet: Windows SmartScreen may show a warning (More info > Run anyway)." }
+          Set-Content -Path notes.md -Value $section -Encoding utf8
+
+          gh release create $tag $assetName --title "File Converter $displayVersion" --notes-file notes.md --verify-tag
+          if ($LASTEXITCODE -ne 0) { Fail 'Could not create the GitHub release.' }
+
+          "major=$major" | Out-File $env:GITHUB_OUTPUT -Append
+          "minor=$minor" | Out-File $env:GITHUB_OUTPUT -Append
+          "patch=$patch" | Out-File $env:GITHUB_OUTPUT -Append
+          "url=https://github.com/${{ github.repository }}/releases/download/$tag/$assetName" | Out-File $env:GITHUB_OUTPUT -Append
+
+      - name: Publish the update (version.xml)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $content = @"
+          <Version>
+              <Latest Major="${{ steps.release.outputs.major }}" Minor="${{ steps.release.outputs.minor }}" Patch="${{ steps.release.outputs.patch }}"/>
+              <URL>${{ steps.release.outputs.url }}</URL>
+          </Version>
+          "@
+          Set-Content -Path version.xml -Value $content -Encoding utf8NoBOM
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add version.xml
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'version.xml already up to date.'; exit 0 }
+          git commit -m "Publish version ${{ github.ref_name }} (version.xml)"
+          git push origin HEAD:${{ github.event.repository.default_branch }}
