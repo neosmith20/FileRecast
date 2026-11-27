@@ -88,7 +88,7 @@ Thanks to all the contributors of File Converter project.
 
 File converter uses the following middlewares:
 
-**ffmpeg** (v9.0.1) as file conversion software.
+**ffmpeg** (v9.1) as file conversion software.
 Thanks to ffmpeg devs for this awesome open source file conversion tool. [Web site link](https://ffmpeg.org)
 
 **ImageMagick** (Magick.NET v14.14) as image edition and conversion software.
