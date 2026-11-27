@@ -49,10 +49,23 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
           function Fail([string]$message) { Write-Host "::error title=Update ffmpeg::$message"; exit 1 }
+          # Downloads with retries (gyan.dev sometimes refuses a request).
+          function Save-Url([string]$url, [string]$file) {
+            for ($attempt = 1; ; $attempt++) {
+              try {
+                Invoke-WebRequest -Uri $url -OutFile $file -UserAgent 'FileConverter-CI' -MaximumRedirection 10
+                return
+              } catch {
+                Write-Host "  attempt $attempt failed for $url : $($_.Exception.Message)"
+                if ($attempt -ge 5) { throw }
+                Start-Sleep -Seconds (10 * $attempt)
+              }
+            }
+          }
           # Download small text files as text (Invoke-RestMethod would parse "9.0" as a number).
           function Get-Text([string]$url) {
             $file = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString('N') + '.txt')
-            Invoke-WebRequest -Uri $url -OutFile $file
+            Save-Url $url $file
             return (Get-Content $file -Raw).Trim()
           }
 
@@ -73,7 +86,7 @@ jobs:
           foreach ($url in $urls) {
             try {
               Write-Host "Download $url"
-              Invoke-WebRequest -Uri $url -OutFile $zip
+              Save-Url $url $zip
               $downloaded = $true
               break
             } catch {
