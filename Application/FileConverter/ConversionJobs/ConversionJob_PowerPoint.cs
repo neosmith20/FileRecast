@@ -74,6 +74,7 @@ namespace FileConverter.ConversionJobs
 
                 ConversionPreset intermediatePreset = new ConversionPreset("Pdf to image", this.ConversionPreset, "pdf");
                 this.pdf2ImageConversionJob = ConversionJobFactory.Create(intermediatePreset, this.intermediateFilePath);
+                this.pdf2ImageConversionJob.IsIntermediateJob = true;
                 this.pdf2ImageConversionJob.PrepareConversion(this.OutputFilePaths);
             }
         }
@@ -96,10 +97,22 @@ namespace FileConverter.ConversionJobs
             this.UserState = Properties.Resources.ConversionStateConversion;
 
             Debug.Log("Convert PowerPoint document to pdf.");
-            this.document.ExportAsFixedFormat(this.intermediateFilePath, PowerPoint.Enums.PpFixedFormatType.ppFixedFormatTypePDF);
+            try
+            {
+                this.document.ExportAsFixedFormat(this.intermediateFilePath, PowerPoint.Enums.PpFixedFormatType.ppFixedFormatTypePDF);
+            }
+            catch (Exception exception)
+            {
+                // Some recent Microsoft 365 builds reject this call (DISP_E_TYPEMISMATCH, github issue #778).
+                // Saving as pdf is the other supported way to produce a pdf.
+                Debug.Log($"ExportAsFixedFormat failed ({exception.Message}), fall back on SaveAs.");
+                PathHelpers.TryDeleteFile(this.intermediateFilePath);
+                this.document.SaveAs(this.intermediateFilePath, PowerPoint.Enums.PpSaveAsFileType.ppSaveAsPDF, NetOffice.OfficeApi.Enums.MsoTriState.msoFalse);
+            }
 
             Debug.Log($"Close PowerPoint document '{this.InputFilePath}'.");
             this.document.Close();
+            this.document.Dispose();
             this.document = null;
 
             this.ReleaseOfficeApplicationInstanceIfNeeded();
@@ -128,7 +141,7 @@ namespace FileConverter.ConversionJobs
                 {
                     Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
 
-                    File.Delete(this.intermediateFilePath);
+                    PathHelpers.TryDeleteFile(this.intermediateFilePath);
                 }
 
                 updateProgress.Wait();
@@ -154,8 +167,33 @@ namespace FileConverter.ConversionJobs
                 return;
             }
 
+            if (this.document != null)
+            {
+                try
+                {
+                    this.document.Close();
+                }
+                catch (Exception exception)
+                {
+                    Diagnostics.Debug.Log($"Can't close PowerPoint document: {exception.Message}");
+                }
+
+                this.document.Dispose();
+                this.document = null;
+            }
+
             Diagnostics.Debug.Log("Quit PowerPoint application via interop.");
-            this.application.Quit();
+            try
+            {
+                this.application.Quit();
+            }
+            catch (Exception exception)
+            {
+                Diagnostics.Debug.Log($"Can't quit PowerPoint application: {exception.Message}");
+            }
+
+            // Release the COM proxies, otherwise POWERPNT.EXE may stay alive in the background.
+            this.application.Dispose();
             this.application = null;
         }
 

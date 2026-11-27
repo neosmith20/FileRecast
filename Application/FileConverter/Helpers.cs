@@ -20,11 +20,49 @@ namespace FileConverter
     public static class Helpers
     {
         public static readonly string[] CompatibleInputExtensions = {
-            "3gp","3gpp","aac","aiff","ape","arw","avi","avif","bik","bmp","cda","cr2","dds","dng","doc","docx",
-            "exr","flac","flv","gif","heic","ico","jfif","jpg","jpeg","m4a","m4b","m4v","mkv","mov","mp3","mp4",
-            "mpg","mpeg","nef","odp","ods","odt","oga","ogg","ogv","opus","pdf","png","ppt","pptx","psd",
-            "raf", "rm","svg","tga","tif","tiff", "ts", "vob","wav","webm","webp","wma","wmv","xls","xlsx"
+            "3gp","3gpp","aac","aiff","amr","ape","arw","avi","avif","bik","bmp","cda","cr2","dds","dng","doc","docx",
+            "exr","flac","flv","gif","heic","ico","jfif","jpg","jpeg","m2ts","m4a","m4b","m4v","md","mkv","mov","mp3","mp4",
+            "mpg","mpeg","mts","nef","odp","ods","odt","oga","ogg","ogv","opus","pdf","png","ppt","pptx","psd",
+            "raf", "rm","svg","tga","tif","tiff", "ts", "vob","wav","webm","webp","wma","wmv","xcf","xls","xlsx"
         };
+
+        /// <summary>
+        /// Gets the file extension (without the leading dot) used for files generated with the given output type.
+        /// </summary>
+        /// <param name="outputType">The output type.</param>
+        /// <returns>The lowercase file extension.</returns>
+        public static string GetOutputTypeExtension(OutputType outputType)
+        {
+            switch (outputType)
+            {
+                case OutputType.Alac:
+                    // Apple Lossless audio is stored in an MPEG-4 audio container.
+                    return "m4a";
+
+                case OutputType.AnimatedWebp:
+                    return "webp";
+
+                default:
+                    return outputType.ToString().ToLowerInvariant();
+            }
+        }
+
+        /// <summary>
+        /// Gets the input category an output type belongs to (used to group output types in the settings).
+        /// </summary>
+        /// <param name="outputType">The output type.</param>
+        /// <returns>The category name.</returns>
+        public static string GetOutputTypeCategory(OutputType outputType)
+        {
+            switch (outputType)
+            {
+                case OutputType.AnimatedWebp:
+                    return InputCategoryNames.AnimatedImage;
+
+                default:
+                    return Helpers.GetExtensionCategory(Helpers.GetOutputTypeExtension(outputType));
+            }
+        }
 
         public static string GetExtensionCategory(string extension)
         {
@@ -32,6 +70,7 @@ namespace FileConverter
             {
                 case "aac":
                 case "aiff":
+                case "amr":
                 case "ape":
                 case "cda":
                 case "flac":
@@ -56,6 +95,8 @@ namespace FileConverter
                 case "mpeg":
                 case "mov":
                 case "mkv":
+                case "mts":
+                case "m2ts":
                 case "ogv":
                 case "rm":
                 case "ts":
@@ -94,6 +135,7 @@ namespace FileConverter
                 case "pdf":
                 case "doc":
                 case "docx":
+                case "md":
                 case "ppt":
                 case "pptx":
                 case "odp":
@@ -200,6 +242,7 @@ namespace FileConverter
             switch (outputType)
             {
                 case OutputType.Aac:
+                case OutputType.Alac:
                 case OutputType.Flac:
                 case OutputType.Mp3:
                 case OutputType.Ogg:
@@ -211,12 +254,15 @@ namespace FileConverter
                 case OutputType.Mp4:
                 case OutputType.Ogv:
                 case OutputType.Webm:
+                case OutputType.AnimatedWebp:
                     return category == InputCategoryNames.Video || category == InputCategoryNames.AnimatedImage;
 
                 case OutputType.Avif:
+                case OutputType.Bmp:
                 case OutputType.Ico:
                 case OutputType.Jpg:
                 case OutputType.Png:
+                case OutputType.Tiff:
                 case OutputType.Webp:
                     return category == InputCategoryNames.Image || category == InputCategoryNames.Document || category == InputCategoryNames.AnimatedImage;
 
@@ -226,9 +272,30 @@ namespace FileConverter
                 case OutputType.Pdf:
                     return category == InputCategoryNames.Image || category == InputCategoryNames.Document;
 
+                case OutputType.Docx:
+                    return category == InputCategoryNames.Document;
+
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Checks whether a specific input extension can be converted to the given output type.
+        /// This is stricter than <see cref="IsOutputTypeCompatibleWithCategory"/> for output types that only support a part of a category.
+        /// </summary>
+        /// <param name="outputType">The output type.</param>
+        /// <param name="extension">The input extension (lowercase, without dot).</param>
+        /// <returns>True if the extension can be converted.</returns>
+        public static bool IsOutputTypeCompatibleWithExtension(OutputType outputType, string extension)
+        {
+            if (outputType == OutputType.Docx)
+            {
+                // Only Word is able to produce docx documents.
+                return Helpers.GetOfficeApplicationCompatibleWithExtension(extension) == ConversionJob_Office.ApplicationName.Word;
+            }
+
+            return Helpers.IsOutputTypeCompatibleWithCategory(outputType, Helpers.GetExtensionCategory(extension));
         }
 
         public static Thread InstantiateThread(string name, ThreadStart threadStart)
@@ -294,22 +361,19 @@ namespace FileConverter
             }
 
             // Looks inside CURRENT_USER.
-            RegistryKey winwordKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(registryKeyPattern, false);
-            if (winwordKey != null)
+            // Note: the default value may be missing, so it must not be dereferenced blindly.
+            using (RegistryKey winwordKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(registryKeyPattern, false))
             {
-                string winwordPath = winwordKey.GetValue(string.Empty).ToString();
-                if (!string.IsNullOrEmpty(winwordPath))
+                if (!string.IsNullOrEmpty(winwordKey?.GetValue(string.Empty) as string))
                 {
                     return true;
                 }
             }
 
             // If not found, looks inside LOCAL_MACHINE.
-            winwordKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(registryKeyPattern, false);
-            if (winwordKey != null)
+            using (RegistryKey winwordKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(registryKeyPattern, false))
             {
-                string winwordPath = winwordKey.GetValue(string.Empty).ToString();
-                if (!string.IsNullOrEmpty(winwordPath))
+                if (!string.IsNullOrEmpty(winwordKey?.GetValue(string.Empty) as string))
                 {
                     return true;
                 }
@@ -324,6 +388,7 @@ namespace FileConverter
             {
                 case "doc":
                 case "docx":
+                case "md":
                 case "odt":
                     return ConversionJob_Office.ApplicationName.Word;
 
@@ -352,11 +417,28 @@ namespace FileConverter
             public const string Misc = "Misc";
         }
 
+        /// <summary>
+        /// Video encoder selection for H.264, H.265 and AV1 outputs.
+        /// </summary>
+        /// <remarks>
+        /// Values are serialized by name in the user settings: never rename existing values.
+        /// </remarks>
         public enum HardwareAccelerationMode
         {
+            /// <summary>Software (CPU) encoding.</summary>
             Off,
+
+            /// <summary>NVIDIA NVENC encoding (with NVDEC decoding).</summary>
             CUDA,
-            AMF
+
+            /// <summary>AMD Advanced Media Framework encoding.</summary>
+            AMF,
+
+            /// <summary>Intel Quick Sync Video encoding (oneVPL).</summary>
+            QSV,
+
+            /// <summary>Use the first GPU encoder that works on this computer, or the CPU if none works.</summary>
+            Auto,
         }
     }
 }

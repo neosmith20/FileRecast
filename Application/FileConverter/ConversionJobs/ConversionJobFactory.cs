@@ -13,7 +13,7 @@ namespace FileConverter.ConversionJobs
                 return new ConversionJob_ExtractCDA(conversionPreset, inputFilePath);    
             }
 
-            if (inputFileExtension == "docx" || inputFileExtension == "odt" || inputFileExtension == "doc")
+            if (inputFileExtension == "docx" || inputFileExtension == "odt" || inputFileExtension == "doc" || inputFileExtension == "md")
             {
                 return new ConversionJob_Word(conversionPreset, inputFilePath);
             }
@@ -44,8 +44,10 @@ namespace FileConverter.ConversionJobs
             }
 
             if (conversionPreset.OutputType == OutputType.Avif ||
+                conversionPreset.OutputType == OutputType.Bmp ||
                 conversionPreset.OutputType == OutputType.Jpg ||
                 conversionPreset.OutputType == OutputType.Png ||
+                conversionPreset.OutputType == OutputType.Tiff ||
                 conversionPreset.OutputType == OutputType.Webp)
             {
                 return new ConversionJob_ImageMagick(conversionPreset, inputFilePath);

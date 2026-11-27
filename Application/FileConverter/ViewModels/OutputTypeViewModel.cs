@@ -7,7 +7,7 @@ namespace FileConverter.ViewModels
         public OutputTypeViewModel(OutputType type)
         {
             this.Type = type;
-            this.Category = Helpers.GetExtensionCategory(type.ToString().ToLowerInvariant());
+            this.Category = Helpers.GetOutputTypeCategory(type);
         }
 
         public OutputType Type

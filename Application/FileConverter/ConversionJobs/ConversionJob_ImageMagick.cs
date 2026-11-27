@@ -15,6 +15,16 @@ namespace FileConverter.ConversionJobs
         private bool isInputFilePdf;
         private int pageCount;
 
+        private bool IsInputFileTiff
+        {
+            get
+            {
+                string extension = System.IO.Path.GetExtension(this.InputFilePath);
+                return string.Equals(extension, ".tif", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(extension, ".tiff", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         public ConversionJob_ImageMagick() : base()
         {
         }
@@ -27,8 +37,7 @@ namespace FileConverter.ConversionJobs
         {
             base.Initialize();
 
-            string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            MagickNET.SetGhostscriptDirectory(applicationDirectory);
+            ConversionJob_ImageMagick.SetupGhostscriptDirectory();
 
             this.isInputFilePdf = System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".pdf";
 
@@ -42,13 +51,25 @@ namespace FileConverter.ConversionJobs
         {
             if (System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".pdf")
             {
+                // PrepareConversion() calls GetOutputFilesCount() before Initialize(), so the Ghostscript directory has to be configured here too
+                // (otherwise a different, incompatible Ghostscript may be used: github issue #790).
+                ConversionJob_ImageMagick.SetupGhostscriptDirectory();
+
                 using (MagickImageCollection images = new MagickImageCollection())
                 {
-                    MagickReadSettings settings = new MagickReadSettings();
-                    settings.Density = new Density(1, 1);
                     images.Read(this.InputFilePath);
 
                     return images.Count;
+                }
+            }
+
+            if (this.IsInputFileTiff)
+            {
+                // Multipage tiff: one output file per page (github PR #812).
+                using (MagickImageCollection images = new MagickImageCollection())
+                {
+                    images.Ping(this.InputFilePath);
+                    return Math.Max(1, images.Count);
                 }
             }
 
@@ -67,6 +88,10 @@ namespace FileConverter.ConversionJobs
             if (this.isInputFilePdf)
             {
                 this.ConvertPdf();
+            }
+            else if (this.IsInputFileTiff && this.OutputFilePaths.Length > 1)
+            {
+                this.ConvertMultipageTiff();
             }
             else
             {
@@ -97,6 +122,11 @@ namespace FileConverter.ConversionJobs
                         readSettings.FrameIndex = 0;
                         break;
 
+                    case ".svg":
+                        // Keep svg transparency (github PR #808), formats without alpha channel get a white background.
+                        readSettings.BackgroundColor = this.OutputSupportsTransparency() ? MagickColors.Transparent : MagickColors.White;
+                        break;
+
                     default:
                         break;
                 }
@@ -105,6 +135,52 @@ namespace FileConverter.ConversionJobs
                 {
                     Debug.Log($"Load image {this.InputFilePath} succeed.");
                     this.ConvertImage(image);
+                }
+            }
+        }
+
+        private static void SetupGhostscriptDirectory()
+        {
+            string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+            MagickNET.SetGhostscriptDirectory(applicationDirectory);
+        }
+
+        private bool OutputSupportsTransparency()
+        {
+            switch (this.ConversionPreset.OutputType)
+            {
+                case OutputType.Jpg:
+                case OutputType.Bmp:
+                case OutputType.Pdf:
+                    return false;
+
+                default:
+                    return true;
+            }
+        }
+
+        private void ConvertMultipageTiff()
+        {
+            this.UserState = Properties.Resources.ConversionStateReadDocument;
+
+            using (MagickImageCollection images = new MagickImageCollection())
+            {
+                images.Read(this.InputFilePath);
+                Debug.Log($"Load tiff {this.InputFilePath} succeed ({images.Count} pages).");
+
+                this.pageCount = images.Count;
+                this.UserState = Properties.Resources.ConversionStateConversion;
+
+                foreach (MagickImage image in images)
+                {
+                    if (this.CancelIsRequested || this.CurrentOutputFilePathIndex >= this.OutputFilePaths.Length)
+                    {
+                        return;
+                    }
+
+                    Debug.Log($"Write page {this.CurrentOutputFilePathIndex + 1}/{this.pageCount}.");
+                    this.ConvertImage(image);
+                    this.CurrentOutputFilePathIndex++;
                 }
             }
         }
@@ -139,6 +215,11 @@ namespace FileConverter.ConversionJobs
 
                 foreach (MagickImage image in images)
                 {
+                    if (this.CancelIsRequested || this.CurrentOutputFilePathIndex >= this.OutputFilePaths.Length)
+                    {
+                        return;
+                    }
+
                     Debug.Log($"Write page {this.CurrentOutputFilePathIndex + 1}/{this.pageCount}.");
 
                     if (PdfSuperSamplingRatio > 1)
@@ -215,6 +296,13 @@ namespace FileConverter.ConversionJobs
                 }
             }
 
+            if (!this.OutputSupportsTransparency() && image.HasAlpha)
+            {
+                // Formats without alpha channel: put transparent areas on a white background instead of black (github issue #782).
+                image.BackgroundColor = MagickColors.White;
+                image.Alpha(AlphaOption.Remove);
+            }
+
             Debug.Log($"Convert image (output: {this.OutputFilePath}).");
             switch (this.ConversionPreset.OutputType)
             {
@@ -229,6 +317,19 @@ namespace FileConverter.ConversionJobs
 
                 case OutputType.Jpg:
                     image.Quality = this.ConversionPreset.GetSettingsValue<uint>(ConversionPreset.ConversionSettingKeys.ImageQuality);
+
+                    // Progressive jpeg (github PR #814).
+                    image.Settings.Interlace = this.ConversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.ImageProgressive) ? Interlace.Plane : Interlace.NoInterlace;
+                    break;
+
+                case OutputType.Bmp:
+                    image.Format = MagickFormat.Bmp;
+                    break;
+
+                case OutputType.Tiff:
+                    // Lossless and widely supported compression.
+                    image.Format = MagickFormat.Tiff;
+                    image.Settings.Compression = CompressionMethod.LZW;
                     break;
 
                 case OutputType.Pdf:

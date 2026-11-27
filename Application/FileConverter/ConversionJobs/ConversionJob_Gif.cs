@@ -11,6 +11,7 @@ namespace FileConverter.ConversionJobs
         private string intermediateFilePath = string.Empty;
         private ConversionJob pngConversionJob = null;
         private ConversionJob gifConversionJob = null;
+        private volatile bool isConversionRunning;
 
         public ConversionJob_Gif(ConversionPreset conversionPreset, string inputFilePath) : base(conversionPreset, inputFilePath)
         {
@@ -20,8 +21,9 @@ namespace FileConverter.ConversionJobs
         {
             base.Cancel();
 
-            this.pngConversionJob.Cancel();
-            this.gifConversionJob.Cancel();
+            // Sub jobs may not exist if the initialization failed.
+            this.pngConversionJob?.Cancel();
+            this.gifConversionJob?.Cancel();
         }
 
         protected override void Initialize()
@@ -49,6 +51,7 @@ namespace FileConverter.ConversionJobs
                 // Convert input in png file to send it to ffmpeg for the gif conversion.
                 ConversionPreset intermediatePreset = new ConversionPreset("To compatible image", OutputType.Png, this.ConversionPreset.InputTypes.ToArray());
                 this.pngConversionJob = ConversionJobFactory.Create(intermediatePreset, this.InputFilePath);
+                this.pngConversionJob.IsIntermediateJob = true;
                 this.pngConversionJob.PrepareConversion(this.intermediateFilePath);
 
                 inputFilePath = this.intermediateFilePath;
@@ -58,8 +61,10 @@ namespace FileConverter.ConversionJobs
                 inputFilePath = this.InputFilePath;
             }
 
-            // Convert png file into ico.
+            // Convert the (png) input file into gif.
+            // The sub job must never move or delete the input file: this is the responsibility of this job once everything succeeded.
             this.gifConversionJob = new ConversionJob_FFMPEG(this.ConversionPreset, inputFilePath);
+            this.gifConversionJob.IsIntermediateJob = true;
             this.gifConversionJob.PrepareConversion(this.OutputFilePath);
         }
 
@@ -70,47 +75,53 @@ namespace FileConverter.ConversionJobs
                 throw new Exception("The conversion preset must be valid.");
             }
 
+            this.isConversionRunning = true;
             Task updateProgress = this.UpdateProgress();
 
-            if (this.pngConversionJob != null)
+            try
             {
-                this.UserState = Properties.Resources.ConversionStateReadIntputImage;
+                if (this.pngConversionJob != null)
+                {
+                    this.UserState = Properties.Resources.ConversionStateReadIntputImage;
+
+                    Diagnostics.Debug.Log(string.Empty);
+                    Diagnostics.Debug.Log("Convert image to PNG (intermediate format).");
+                    this.pngConversionJob.StartConversion();
+
+                    if (this.pngConversionJob.State != ConversionState.Done)
+                    {
+                        this.ConversionFailed(this.pngConversionJob.ErrorMessage);
+                        return;
+                    }
+                }
 
                 Diagnostics.Debug.Log(string.Empty);
-                Diagnostics.Debug.Log("Convert image to PNG (intermediate format).");
-                this.pngConversionJob.StartConversion();
+                Diagnostics.Debug.Log("Convert png intermediate image to gif.");
+                this.gifConversionJob.StartConversion();
 
-                if (this.pngConversionJob.State != ConversionState.Done)
+                if (this.gifConversionJob.State != ConversionState.Done)
                 {
-                    this.ConversionFailed(this.pngConversionJob.ErrorMessage);
+                    this.ConversionFailed(this.gifConversionJob.ErrorMessage);
                     return;
                 }
             }
-
-            Diagnostics.Debug.Log(string.Empty);
-            Diagnostics.Debug.Log("Convert png intermediate image to gif.");
-            this.gifConversionJob.StartConversion();
-
-            if (this.gifConversionJob.State != ConversionState.Done)
+            finally
             {
-                this.ConversionFailed(this.gifConversionJob.ErrorMessage);
-                return;
+                // Stop the progress loop and always clean the intermediate file, even when the conversion fails.
+                this.isConversionRunning = false;
+                updateProgress.Wait();
+
+                if (!string.IsNullOrEmpty(this.intermediateFilePath))
+                {
+                    Diagnostics.Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
+                    PathHelpers.TryDeleteFile(this.intermediateFilePath);
+                }
             }
-
-            if (!string.IsNullOrEmpty(this.intermediateFilePath))
-            {
-                Diagnostics.Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
-
-                File.Delete(this.intermediateFilePath);
-            }
-
-            updateProgress.Wait();
         }
 
         private async Task UpdateProgress()
         {
-            while (this.gifConversionJob.State != ConversionState.Done &&
-                   this.gifConversionJob.State != ConversionState.Failed)
+            while (this.isConversionRunning)
             {
                 if (this.pngConversionJob != null && this.pngConversionJob.State == ConversionState.InProgress)
                 {
@@ -123,7 +134,7 @@ namespace FileConverter.ConversionJobs
                     this.UserState = this.gifConversionJob.UserState;
                 }
 
-                await Task.Delay(40);
+                await Task.Delay(40).ConfigureAwait(false);
             }
         }
     }

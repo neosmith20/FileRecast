@@ -70,7 +70,6 @@ namespace FileConverter.Services
                 this.ConversionJobs[index].PrepareConversion();
             }
 
-            System.Collections.Specialized.StringCollection files = new System.Collections.Specialized.StringCollection();
             // Convert!
             Thread[] jobThreads = new Thread[this.numberOfConversionThread];
             while (true)
@@ -124,11 +123,6 @@ namespace FileConverter.Services
                             }
                         }
 
-                        if (!files.Contains(conversionJob.OutputFilePath))
-                        {
-                            files.Add(conversionJob.OutputFilePath);
-                        }
-
                         break;
                     }
                 }
@@ -136,7 +130,25 @@ namespace FileConverter.Services
                 Thread.Sleep(50);
             }
 
-            // Copy the output files to the clipboard
+            // Copy the output files of the successful conversions to the clipboard.
+            System.Collections.Specialized.StringCollection files = new System.Collections.Specialized.StringCollection();
+            for (int index = 0; index < this.conversionJobs.Count; index++)
+            {
+                ConversionJob conversionJob = this.conversionJobs[index];
+                if (conversionJob.State != ConversionState.Done)
+                {
+                    continue;
+                }
+
+                foreach (string outputFilePath in conversionJob.GetOutputFilePaths())
+                {
+                    if (!string.IsNullOrEmpty(outputFilePath) && System.IO.File.Exists(outputFilePath) && !files.Contains(outputFilePath))
+                    {
+                        files.Add(outputFilePath);
+                    }
+                }
+            }
+
             if (this.settingsService.Settings.CopyFilesInClipboardAfterConversion && files.Count > 0)
             {
                 Thread clipboardThread = Helpers.InstantiateThread("CopyFilesToClipboardThread", this.CopyFilesToClipboard);

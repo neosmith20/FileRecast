@@ -35,11 +35,15 @@ namespace FileConverterExtension
             }
         }
 
+        private string[] inputTypes = new string[0];
+
         [XmlElement]
         public string[] InputTypes
         {
-            get;
-            set;
+            get => this.inputTypes;
+
+            // A preset without input types is deserialized as null: never expose null to the menu code.
+            set => this.inputTypes = value ?? new string[0];
         }
 
         [XmlIgnore]

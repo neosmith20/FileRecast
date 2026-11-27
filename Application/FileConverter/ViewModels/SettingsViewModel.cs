@@ -47,7 +47,14 @@ namespace FileConverter.ViewModels
 
         private ListCollectionView outputTypes;
         private CultureInfo[] supportedCultures;
-        private Helpers.HardwareAccelerationMode[] hardwareAccelerationModes = { Helpers.HardwareAccelerationMode.Off, Helpers.HardwareAccelerationMode.CUDA, Helpers.HardwareAccelerationMode.AMF };
+        private Helpers.HardwareAccelerationMode[] hardwareAccelerationModes =
+        {
+            Helpers.HardwareAccelerationMode.Off,
+            Helpers.HardwareAccelerationMode.Auto,
+            Helpers.HardwareAccelerationMode.CUDA,
+            Helpers.HardwareAccelerationMode.AMF,
+            Helpers.HardwareAccelerationMode.QSV,
+        };
 
         public event Action OnPresetCreated;
         public event Action OnFolderCreated;
@@ -76,6 +83,7 @@ namespace FileConverter.ViewModels
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mp3));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Aac));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Flac));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Alac));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Wav));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mkv));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mp4));
@@ -85,9 +93,14 @@ namespace FileConverter.ViewModels
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Png));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Jpg));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Webp));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Avif));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Bmp));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Tiff));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Ico));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Gif));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.AnimatedWebp));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Pdf));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Docx));
             this.outputTypes = new ListCollectionView(outputTypeViewModels);
             this.outputTypes.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
 

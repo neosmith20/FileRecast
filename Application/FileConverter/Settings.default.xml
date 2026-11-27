@@ -19,7 +19,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -46,9 +49,12 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -75,15 +81,50 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
         <Settings Key="VideoScale" Value="1" />
         <Settings Key="VideoRotation" Value="0" />
         <Settings Key="AudioBitrate" Value="96" />
+        <Settings Key="EnableFFMPEGCustomCommand" Value="False" />
+        <Settings Key="FFMPEGCustomCommand" Value="" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Mp4 (H.265)" OutputType="Mp4" IsDefaultSettings="true">
+        <InputTypes>gif</InputTypes>
+        <InputTypes>3gp</InputTypes>
+        <InputTypes>3gpp</InputTypes>
+        <InputTypes>avi</InputTypes>
+        <InputTypes>bik</InputTypes>
+        <InputTypes>flv</InputTypes>
+        <InputTypes>m4v</InputTypes>
+        <InputTypes>mkv</InputTypes>
+        <InputTypes>mov</InputTypes>
+        <InputTypes>mp4</InputTypes>
+        <InputTypes>mpg</InputTypes>
+        <InputTypes>mpeg</InputTypes>
+        <InputTypes>ogv</InputTypes>
+        <InputTypes>rm</InputTypes>
+        <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>webm</InputTypes>
+        <InputTypes>wmv</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H265" />
+        <Settings Key="EnableAudio" Value="True" />
+        <Settings Key="VideoQuality" Value="30" />
+        <Settings Key="VideoEncodingSpeed" Value="Medium" />
+        <Settings Key="VideoScale" Value="1" />
+        <Settings Key="VideoRotation" Value="0" />
+        <Settings Key="AudioBitrate" Value="155" />
         <Settings Key="EnableFFMPEGCustomCommand" Value="False" />
         <Settings Key="FFMPEGCustomCommand" Value="" />
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
@@ -104,6 +145,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -132,6 +175,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -160,6 +205,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -189,6 +236,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>arw</InputTypes>
@@ -234,6 +283,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>arw</InputTypes>
@@ -262,6 +313,35 @@
         <Settings Key="VideoFramesPerSecond" Value="10" />
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
+    <ConversionPreset Name="To Webp (animated)" OutputType="AnimatedWebp" IsDefaultSettings="true">
+        <InputTypes>gif</InputTypes>
+        <InputTypes>3gp</InputTypes>
+        <InputTypes>3gpp</InputTypes>
+        <InputTypes>avi</InputTypes>
+        <InputTypes>bik</InputTypes>
+        <InputTypes>flv</InputTypes>
+        <InputTypes>m4v</InputTypes>
+        <InputTypes>mkv</InputTypes>
+        <InputTypes>mov</InputTypes>
+        <InputTypes>mp4</InputTypes>
+        <InputTypes>mpg</InputTypes>
+        <InputTypes>mpeg</InputTypes>
+        <InputTypes>ogv</InputTypes>
+        <InputTypes>rm</InputTypes>
+        <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>webm</InputTypes>
+        <InputTypes>wmv</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoQuality" Value="75" />
+        <Settings Key="VideoScale" Value="1" />
+        <Settings Key="VideoRotation" Value="0" />
+        <Settings Key="VideoFramesPerSecond" Value="15" />
+        <Settings Key="EnableFFMPEGCustomCommand" Value="False" />
+        <Settings Key="FFMPEGCustomCommand" Value="" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
     <ConversionPreset Name="To Ogg" OutputType="Ogg" IsDefaultSettings="true">
         <InputTypes>3gp</InputTypes>
         <InputTypes>3gpp</InputTypes>
@@ -277,10 +357,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -303,6 +386,7 @@
         <InputTypes>ape</InputTypes>
         <InputTypes>wma</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioChannelCount" Value="0" />
@@ -313,6 +397,7 @@
     <ConversionPreset Name="To Wav" OutputType="Wav" IsDefaultSettings="true">
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -334,6 +419,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>m4b</InputTypes>
@@ -346,9 +433,23 @@
         <Settings Key="FFMPEGCustomCommand" Value="" />
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
+    <ConversionPreset Name="To Alac" OutputType="Alac" IsDefaultSettings="true">
+        <InputTypes>wav</InputTypes>
+        <InputTypes>ape</InputTypes>
+        <InputTypes>wma</InputTypes>
+        <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>flac</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="AudioChannelCount" Value="0" />
+        <Settings Key="EnableFFMPEGCustomCommand" Value="False" />
+        <Settings Key="FFMPEGCustomCommand" Value="" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
     <ConversionPreset Name="To Mp3" OutputType="Mp3" IsDefaultSettings="true">
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -370,6 +471,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>m4b</InputTypes>
@@ -398,10 +501,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -422,6 +528,7 @@
     <ConversionPreset Name="Extract DVD to Mp4" OutputType="Mp4" IsDefaultSettings="true">
         <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -435,6 +542,7 @@
     <ConversionPreset Name="Extract DVD to Mkv" OutputType="Mkv" IsDefaultSettings="true">
         <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -634,6 +742,7 @@
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageProgressive" Value="False" />
         <Settings Key="ImageQuality" Value="40" />
         <Settings Key="ImageScale" Value="1" />
         <Settings Key="ImageRotation" Value="0" />
@@ -666,10 +775,71 @@
         <InputPostConversionAction>None</InputPostConversionAction>
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
+    <ConversionPreset Name="To Tiff" OutputType="Tiff" IsDefaultSettings="true">
+        <InputTypes>xcf</InputTypes>
+        <InputTypes>arw</InputTypes>
+        <InputTypes>avif</InputTypes>
+        <InputTypes>bmp</InputTypes>
+        <InputTypes>cr2</InputTypes>
+        <InputTypes>dds</InputTypes>
+        <InputTypes>dng</InputTypes>
+        <InputTypes>exr</InputTypes>
+        <InputTypes>heic</InputTypes>
+        <InputTypes>ico</InputTypes>
+        <InputTypes>jfif</InputTypes>
+        <InputTypes>jpg</InputTypes>
+        <InputTypes>jpeg</InputTypes>
+        <InputTypes>nef</InputTypes>
+        <InputTypes>png</InputTypes>
+        <InputTypes>psd</InputTypes>
+        <InputTypes>raf</InputTypes>
+        <InputTypes>svg</InputTypes>
+        <InputTypes>tga</InputTypes>
+        <InputTypes>tif</InputTypes>
+        <InputTypes>tiff</InputTypes>
+        <InputTypes>webp</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageScale" Value="1" />
+        <Settings Key="ImageRotation" Value="0" />
+        <Settings Key="ImageClampSizePowerOf2" Value="False" />
+        <Settings Key="ImageMaximumSize" Value="0" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Bmp" OutputType="Bmp" IsDefaultSettings="true">
+        <InputTypes>xcf</InputTypes>
+        <InputTypes>arw</InputTypes>
+        <InputTypes>avif</InputTypes>
+        <InputTypes>bmp</InputTypes>
+        <InputTypes>cr2</InputTypes>
+        <InputTypes>dds</InputTypes>
+        <InputTypes>dng</InputTypes>
+        <InputTypes>exr</InputTypes>
+        <InputTypes>heic</InputTypes>
+        <InputTypes>ico</InputTypes>
+        <InputTypes>jfif</InputTypes>
+        <InputTypes>jpg</InputTypes>
+        <InputTypes>jpeg</InputTypes>
+        <InputTypes>nef</InputTypes>
+        <InputTypes>png</InputTypes>
+        <InputTypes>psd</InputTypes>
+        <InputTypes>raf</InputTypes>
+        <InputTypes>svg</InputTypes>
+        <InputTypes>tga</InputTypes>
+        <InputTypes>tif</InputTypes>
+        <InputTypes>tiff</InputTypes>
+        <InputTypes>webp</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageScale" Value="1" />
+        <Settings Key="ImageRotation" Value="0" />
+        <Settings Key="ImageClampSizePowerOf2" Value="False" />
+        <Settings Key="ImageMaximumSize" Value="0" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
     <ConversionPreset Name="To Pdf" OutputType="Pdf" IsDefaultSettings="true">
         <InputTypes>xcf</InputTypes>
         <InputTypes>doc</InputTypes>
         <InputTypes>docx</InputTypes>
+        <InputTypes>md</InputTypes>
         <InputTypes>odp</InputTypes>
         <InputTypes>ods</InputTypes>
         <InputTypes>odt</InputTypes>
@@ -700,6 +870,13 @@
         <InputPostConversionAction>None</InputPostConversionAction>
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
+    <ConversionPreset Name="To Docx" OutputType="Docx" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
     <ConversionPreset Name="Scale 75%/To Mkv" OutputType="Mkv" IsDefaultSettings="true">
         <InputTypes>gif</InputTypes>
         <InputTypes>3gp</InputTypes>
@@ -716,9 +893,12 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -745,9 +925,12 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -774,6 +957,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -802,6 +987,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -830,6 +1017,8 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
@@ -924,6 +1113,7 @@
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageProgressive" Value="False" />
         <Settings Key="ImageQuality" Value="40" />
         <Settings Key="ImageScale" Value="0.75" />
         <Settings Key="ImageRotation" Value="0" />
@@ -949,7 +1139,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -978,7 +1171,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1007,6 +1203,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1035,6 +1233,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1063,6 +1263,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1155,6 +1357,7 @@
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageProgressive" Value="False" />
         <Settings Key="ImageQuality" Value="40" />
         <Settings Key="ImageScale" Value="0.25" />
         <Settings Key="ImageRotation" Value="0" />
@@ -1180,7 +1383,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1209,7 +1415,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="28" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1238,6 +1447,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1266,6 +1477,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="7" />
@@ -1294,6 +1507,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -1322,7 +1537,10 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1351,7 +1569,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="28" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1380,6 +1601,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1408,6 +1631,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="7" />
@@ -1436,6 +1661,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -1464,7 +1691,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1493,7 +1723,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1522,7 +1755,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1551,6 +1787,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1579,6 +1817,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1607,6 +1847,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1698,6 +1940,7 @@
         <InputTypes>heic</InputTypes>
         <InputTypes>dds</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageProgressive" Value="False" />
         <Settings Key="ImageQuality" Value="40" />
         <Settings Key="ImageScale" Value="1" />
         <Settings Key="ImageRotation" Value="90" />
@@ -1723,7 +1966,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1752,7 +1998,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1781,7 +2030,10 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="VideoCodec" Value="H264" />
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
         <Settings Key="VideoEncodingSpeed" Value="Medium" />
@@ -1810,6 +2062,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1838,6 +2092,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1866,6 +2122,8 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1957,6 +2215,7 @@
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageProgressive" Value="False" />
         <Settings Key="ImageQuality" Value="40" />
         <Settings Key="ImageScale" Value="1" />
         <Settings Key="ImageRotation" Value="270" />
@@ -1979,10 +2238,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -2016,10 +2278,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -2053,10 +2318,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>
@@ -2090,10 +2358,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>m2ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
         <InputTypes>aac</InputTypes>
         <InputTypes>aiff</InputTypes>
+        <InputTypes>amr</InputTypes>
         <InputTypes>ape</InputTypes>
         <InputTypes>flac</InputTypes>
         <InputTypes>m4a</InputTypes>

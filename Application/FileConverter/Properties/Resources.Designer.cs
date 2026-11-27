@@ -1524,5 +1524,140 @@ namespace FileConverter.Properties {
                 return ResourceManager.GetString("ZeroDegreesRotationTooltip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quick Sync Video (Intel).
+        /// </summary>
+        public static string HardwareAccelerationModeQSVName {
+            get {
+                return ResourceManager.GetString("HardwareAccelerationModeQSVName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic (best available GPU).
+        /// </summary>
+        public static string HardwareAccelerationModeAutoName {
+            get {
+                return ResourceManager.GetString("HardwareAccelerationModeAutoName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use the CPU if GPU encoding fails.
+        /// </summary>
+        public static string AutoRetrySoftwareEncodingOnGpuFailureLabel {
+            get {
+                return ResourceManager.GetString("AutoRetrySoftwareEncodingOnGpuFailureLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPU encoding failed, converting with the CPU.
+        /// </summary>
+        public static string GpuEncodingFailedRetryingSoftwareEncode {
+            get {
+                return ResourceManager.GetString("GpuEncodingFailedRetryingSoftwareEncode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPU encoding failed: the file has been converted with the CPU instead..
+        /// </summary>
+        public static string GpuEncodingFailedAndRetriedWithSoftwareEncoding {
+            get {
+                return ResourceManager.GetString("GpuEncodingFailedAndRetriedWithSoftwareEncoding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ffmpeg stopped responding for {0} minute(s) and has been stopped..
+        /// </summary>
+        public static string ErrorFFMPEGStoppedResponding {
+            get {
+                return ResourceManager.GetString("ErrorFFMPEGStoppedResponding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ffmpeg failed with exit code {0}..
+        /// </summary>
+        public static string ErrorFFMPEGExitCode {
+            get {
+                return ResourceManager.GetString("ErrorFFMPEGExitCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The conversion failed..
+        /// </summary>
+        public static string ErrorConversionFailed {
+            get {
+                return ResourceManager.GetString("ErrorConversionFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Codec.
+        /// </summary>
+        public static string VideoCodecTitle {
+            get {
+                return ResourceManager.GetString("VideoCodecTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to H.264 plays on every device. H.265 and AV1 make smaller files for the same quality but need a more recent device to play them. They are much faster to encode with a recent GPU (see the hardware acceleration setting)..
+        /// </summary>
+        public static string VideoCodecTooltip {
+            get {
+                return ResourceManager.GetString("VideoCodecTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to H.264 (most compatible).
+        /// </summary>
+        public static string VideoCodecH264Name {
+            get {
+                return ResourceManager.GetString("VideoCodecH264Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to H.265 / HEVC (smaller files).
+        /// </summary>
+        public static string VideoCodecH265Name {
+            get {
+                return ResourceManager.GetString("VideoCodecH265Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AV1 (smallest files).
+        /// </summary>
+        public static string VideoCodecAV1Name {
+            get {
+                return ResourceManager.GetString("VideoCodecAV1Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Progressive JPEG.
+        /// </summary>
+        public static string ProgressiveJpeg {
+            get {
+                return ResourceManager.GetString("ProgressiveJpeg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Progressive images are displayed progressively while they load (useful for the web)..
+        /// </summary>
+        public static string ProgressiveJpegTooltip {
+            get {
+                return ResourceManager.GetString("ProgressiveJpegTooltip", resourceCulture);
+            }
+        }
     }
 }

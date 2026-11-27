@@ -616,4 +616,49 @@ use maj for uppercase version</value>
   <data name="HardwareAccelerationModeVulkanName" xml:space="preserve">
     <value>Vulkan</value>
   </data>
+  <data name="HardwareAccelerationModeQSVName" xml:space="preserve">
+    <value>Quick Sync Video (Intel)</value>
+  </data>
+  <data name="HardwareAccelerationModeAutoName" xml:space="preserve">
+    <value>Automatic (best available GPU)</value>
+  </data>
+  <data name="AutoRetrySoftwareEncodingOnGpuFailureLabel" xml:space="preserve">
+    <value>Use the CPU if GPU encoding fails</value>
+  </data>
+  <data name="GpuEncodingFailedRetryingSoftwareEncode" xml:space="preserve">
+    <value>GPU encoding failed, converting with the CPU</value>
+  </data>
+  <data name="GpuEncodingFailedAndRetriedWithSoftwareEncoding" xml:space="preserve">
+    <value>GPU encoding failed: the file has been converted with the CPU instead.</value>
+  </data>
+  <data name="ErrorFFMPEGStoppedResponding" xml:space="preserve">
+    <value>ffmpeg stopped responding for {0} minute(s) and has been stopped.</value>
+  </data>
+  <data name="ErrorFFMPEGExitCode" xml:space="preserve">
+    <value>ffmpeg failed with exit code {0}.</value>
+  </data>
+  <data name="ErrorConversionFailed" xml:space="preserve">
+    <value>The conversion failed.</value>
+  </data>
+  <data name="VideoCodecTitle" xml:space="preserve">
+    <value>Codec</value>
+  </data>
+  <data name="VideoCodecTooltip" xml:space="preserve">
+    <value>H.264 plays on every device. H.265 and AV1 make smaller files for the same quality but need a more recent device to play them. They are much faster to encode with a recent GPU (see the hardware acceleration setting).</value>
+  </data>
+  <data name="VideoCodecH264Name" xml:space="preserve">
+    <value>H.264 (most compatible)</value>
+  </data>
+  <data name="VideoCodecH265Name" xml:space="preserve">
+    <value>H.265 / HEVC (smaller files)</value>
+  </data>
+  <data name="VideoCodecAV1Name" xml:space="preserve">
+    <value>AV1 (smallest files)</value>
+  </data>
+  <data name="ProgressiveJpeg" xml:space="preserve">
+    <value>Progressive JPEG</value>
+  </data>
+  <data name="ProgressiveJpegTooltip" xml:space="preserve">
+    <value>Progressive images are displayed progressively while they load (useful for the web).</value>
+  </data>
 </root>

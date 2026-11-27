@@ -33,11 +33,9 @@ namespace FileConverterExtension
             {
                 if (PathHelpers.fileConverterRegistryKey == null)
                 {
-                    PathHelpers.fileConverterRegistryKey = Registry.CurrentUser.OpenSubKey(@"Software\FileConverter");
-                    if (PathHelpers.fileConverterRegistryKey == null)
-                    {
-                        throw new Exception("Can't retrieve file converter registry entry.");
-                    }
+                    // May stay null if File Converter is not (correctly) installed: callers must handle it.
+                    PathHelpers.fileConverterRegistryKey = Registry.CurrentUser.OpenSubKey(@"Software\FileConverter")
+                        ?? Registry.LocalMachine.OpenSubKey(@"Software\FileConverter");
                 }
 
                 return PathHelpers.fileConverterRegistryKey;
@@ -50,7 +48,18 @@ namespace FileConverterExtension
             {
                 if (string.IsNullOrEmpty(PathHelpers.fileConverterPath))
                 {
-                    PathHelpers.fileConverterPath = PathHelpers.FileConverterRegistryKey.GetValue("Path") as string;
+                    PathHelpers.fileConverterPath = PathHelpers.FileConverterRegistryKey?.GetValue("Path") as string;
+
+                    if (string.IsNullOrEmpty(PathHelpers.fileConverterPath))
+                    {
+                        // Fallback: File Converter is installed next to this extension.
+                        string extensionDirectory = Path.GetDirectoryName(typeof(PathHelpers).Assembly.Location);
+                        string localExecutablePath = Path.Combine(extensionDirectory ?? string.Empty, "FileConverter.exe");
+                        if (File.Exists(localExecutablePath))
+                        {
+                            PathHelpers.fileConverterPath = localExecutablePath;
+                        }
+                    }
                 }
 
                 return PathHelpers.fileConverterPath;

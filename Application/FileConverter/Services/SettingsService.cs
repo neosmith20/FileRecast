@@ -192,14 +192,40 @@ namespace FileConverter.Services
 
             settings.Clean();
 
-            // Save the settings in a temporary files (we'll write the settings file when we'll succeed to write the registry keys).
-            XmlHelpers.SaveToFile("Settings", this.UserSettingsTemporaryFilePath, settings);
+            // Save the settings in a temporary file first, so a failure (or a crash) never leaves a half written settings file.
+            if (!XmlHelpers.SaveToFile("Settings", this.UserSettingsTemporaryFilePath, settings))
+            {
+                return false;
+            }
 
-            // Copy temporary settings file to the real settings file.
-            File.Copy(this.UserSettingsTemporaryFilePath, FileConverterExtension.PathHelpers.UserSettingsFilePath, true);
-            File.Delete(this.UserSettingsTemporaryFilePath);
+            // Replace the real settings file. The explorer extension may be reading it at the same time: retry a few times.
+            string userSettingsFilePath = FileConverterExtension.PathHelpers.UserSettingsFilePath;
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    if (File.Exists(userSettingsFilePath))
+                    {
+                        File.Replace(this.UserSettingsTemporaryFilePath, userSettingsFilePath, null, true);
+                    }
+                    else
+                    {
+                        File.Move(this.UserSettingsTemporaryFilePath, userSettingsFilePath);
+                    }
 
-            return true;
+                    return true;
+                }
+                catch (IOException exception) when (attempt < 5)
+                {
+                    Debug.Log($"Can't write the settings file yet ({exception.Message}), retry.");
+                    System.Threading.Thread.Sleep(100 * attempt);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogError($"Fail to write the settings file '{userSettingsFilePath}': {exception.Message}");
+                    return false;
+                }
+            }
         }
     }
 }

@@ -1,5 +1,46 @@
 # Change Log
 
+## Version 2.3
+
+- New: H.265 (HEVC) and AV1 video codecs for Mp4 and Mkv outputs (new "Codec" setting, and a new "To Mp4 (H.265)" preset).
+- New: Intel Quick Sync (QSV) hardware acceleration, and H.265/AV1 hardware encoding with NVIDIA (NVENC), AMD (AMF) and Intel (QSV) GPUs.
+- New: "Automatic" hardware acceleration mode: uses the first GPU encoder that works on the computer, or the CPU if none works.
+- New: When a GPU encoding fails, the file is automatically converted again with the CPU (can be disabled in the settings) (github PR #702).
+- New: Animated Webp output (github PR #804).
+- New: Bmp and Tiff outputs (github PR #775).
+- New: Alac (Apple Lossless, m4a) output (github PR #562).
+- New: Markdown (md) to Pdf and Docx conversions, and doc/odt to Docx conversions (Microsoft Word required) (github issue #773, PR #802).
+- New: Progressive Jpeg option (github PR #814).
+- New: Amr, mts and m2ts input support (github PR #811).
+- New: Catalan and Khmer translations (thanks to ismaventuras and im4tta) (github PR #707, #761).
+- New: Avif presets can now be edited in the settings.
+- Fixes: Conversions stuck forever because ffmpeg was blocked writing its progress (github issues #749, #780, #800, #774, PR #809, #732).
+- Fixes: Frozen ffmpeg processes are now detected and stopped, and canceling a conversion stops ffmpeg immediately.
+- Fixes: Conversion progress was not displayed for files whose bitrate is unknown.
+- Fixes: Non fatal ffmpeg messages (like a broken first frame) made the conversion fail.
+- Fixes: Mkv to Mp4 conversions failed when the video contains subtitles (subtitles are kept in Mkv outputs).
+- Fixes: Extracting audio from a video was slow because the video was encoded as a cover picture.
+- Fixes: NVIDIA hardware acceleration failed with the rotation and scale presets.
+- Fixes: Word, Excel and PowerPoint conversions broken in 2.2 (missing files in the installer, github issues #778, #799, PR #779).
+- Fixes: Office applications could stay open in the background after a conversion, or wait forever on a dialog.
+- Fixes: Translations were not loaded (empty language files in the installer, github PR #787).
+- Fixes: Urdu translation was never loaded.
+- Fixes: PDF to image conversions crashed with "rangecheck in setscreen" (github issue #790, PR #806).
+- Fixes: Multi-page Tiff conversions only kept the first page (github PR #812).
+- Fixes: Svg transparency lost when converting to Png, Webp and Ico (github PR #808).
+- Fixes: Transparent areas became black when converting to Jpg (github issue #782).
+- Fixes: File and folder names containing template tokens like "(O)" broke the output file name (github issue #797, PR #813).
+- Fixes: The File Converter menu could disappear from the explorer context menu after editing the presets (github issue #798).
+- Fixes: New or edited presets now appear in the explorer menu without restarting explorer.
+- Fixes: The input file could be deleted or moved even when the conversion did not generate any output.
+- Fixes: The input file could stay renamed with a "_TEMP" suffix after a failed conversion.
+- Fixes: Crash when canceling some image conversions.
+- Fixes: Settings file could be corrupted if the application was closed while saving.
+- Fixes: Gimp (xcf) files could not be selected in the preset input types.
+- Fixes: Italian and Simplified/Traditional Chinese translation updates (thanks to speedlorenzo12, sr093906 and info2511) (github PR #712, #698, #763).
+- Tech: Update ffmpeg to v9.0.1.
+- Tech: Continuous integration on GitHub Actions: Windows build of the application and the installer, code analysis, static checks (Tools/CodeCheck), ffmpeg smoke tests and unit tests.
+
 ## Version 2.2
 
 - New: AMD AMF hardware acceleration option for MP4/MKV H.264 conversions (thanks to bharatvansh).

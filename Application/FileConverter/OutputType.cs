@@ -2,13 +2,24 @@
 
 namespace FileConverter
 {
+    /// <summary>
+    /// Output types supported by File Converter.
+    /// </summary>
+    /// <remarks>
+    /// Values are serialized by name in the settings files, so new values can be inserted anywhere,
+    /// but existing names must never be renamed.
+    /// </remarks>
     public enum OutputType
     {
         None,
 
         Aac,
+        Alac,
+        AnimatedWebp,
         Avi,
         Avif,
+        Bmp,
+        Docx,
         Flac,
         Gif,
         Ico,
@@ -20,6 +31,7 @@ namespace FileConverter
         Ogv,
         Pdf,
         Png,
+        Tiff,
         Wav,
         Webm,
         Webp,

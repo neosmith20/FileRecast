@@ -83,6 +83,7 @@ namespace FileConverter.ConversionJobs
 
                 ConversionPreset intermediatePreset = new ConversionPreset("Pdf to image", this.ConversionPreset, "pdf");
                 this.pdf2ImageConversionJob = ConversionJobFactory.Create(intermediatePreset, this.intermediateFilePath);
+                this.pdf2ImageConversionJob.IsIntermediateJob = true;
                 this.pdf2ImageConversionJob.PrepareConversion(this.OutputFilePaths);
             }
         }
@@ -112,6 +113,7 @@ namespace FileConverter.ConversionJobs
 
             Debug.Log($"Close excel document '{this.InputFilePath}'.");
             this.document.Close(false);
+            this.document.Dispose();
             this.document = null;
 
             this.ReleaseOfficeApplicationInstanceIfNeeded();
@@ -140,7 +142,7 @@ namespace FileConverter.ConversionJobs
                 {
                     Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
 
-                    File.Delete(this.intermediateFilePath);
+                    PathHelpers.TryDeleteFile(this.intermediateFilePath);
                 }
 
                 updateProgress.Wait();
@@ -158,7 +160,10 @@ namespace FileConverter.ConversionJobs
             Diagnostics.Debug.Log("Instantiate excel application via interop.");
             this.application = new Excel.Application
             {
-                Visible = false
+                Visible = false,
+
+                // Never display a dialog: nobody can answer it and the conversion would wait forever.
+                DisplayAlerts = false,
             };
         }
 
@@ -169,8 +174,33 @@ namespace FileConverter.ConversionJobs
                 return;
             }
 
+            if (this.document != null)
+            {
+                try
+                {
+                    this.document.Close(false);
+                }
+                catch (Exception exception)
+                {
+                    Diagnostics.Debug.Log($"Can't close excel document: {exception.Message}");
+                }
+
+                this.document.Dispose();
+                this.document = null;
+            }
+
             Diagnostics.Debug.Log("Quit excel application via interop.");
-            this.application.Quit();
+            try
+            {
+                this.application.Quit();
+            }
+            catch (Exception exception)
+            {
+                Diagnostics.Debug.Log($"Can't quit excel application: {exception.Message}");
+            }
+
+            // Release the COM proxies, otherwise EXCEL.EXE may stay alive in the background.
+            this.application.Dispose();
             this.application = null;
         }
 

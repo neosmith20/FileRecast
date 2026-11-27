@@ -24,6 +24,8 @@ namespace FileConverterExtension
         private const int MaximumProcessArgumentsLength = 8000; // https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/command-line-string-limitation
 
         private PresetReference[] presetReferences = null;
+        private string loadedSettingsFilePath = null;
+        private System.DateTime loadedSettingsFileTimestamp = System.DateTime.MinValue;
         private List<MenuEntry> menuEntries = new List<MenuEntry>();
 
         private HashSet<string> extensionCache = new HashSet<string>();
@@ -46,18 +48,26 @@ namespace FileConverterExtension
         {
             get
             {
-                string displayPresetIcons = PathHelpers.FileConverterRegistryKey.GetValue("DisplayPresetIcons") as string;
-                if (displayPresetIcons == null)
+                try
                 {
+                    string displayPresetIcons = PathHelpers.FileConverterRegistryKey?.GetValue("DisplayPresetIcons") as string;
+                    if (displayPresetIcons == null)
+                    {
+                        return false;
+                    }
+
+                    if (!bool.TryParse(displayPresetIcons, out bool value))
+                    {
+                        return false;
+                    }
+
+                    return value;
+                }
+                catch
+                {
+                    // Never let an exception escape from the explorer extension.
                     return false;
                 }
-
-                if (!bool.TryParse(displayPresetIcons, out bool value))
-                {
-                    return false;
-                }
-
-                return value;
             }
         }
 
@@ -209,7 +219,7 @@ namespace FileConverterExtension
             this.RefreshExtensionCacheFromSelectedItems();
 
             // Activate compatible menu entries.
-            PresetReference[] presets = this.presetReferences;
+            PresetReference[] presets = this.PresetReferences;
             this.menuEntries.Clear();
             foreach (string extension in this.extensionCache)
             {
@@ -240,31 +250,60 @@ namespace FileConverterExtension
 
         private void LoadExtensionSettingsIfNecessary()
         {
-            if (this.presetReferences != null)
-            {
-                return;
-            }
-
-            if (File.Exists(PathHelpers.UserSettingsFilePath))
-            {
-                try
-                {
-                    XmlHelpers.LoadFromFile("Settings", PathHelpers.UserSettingsFilePath, out this.presetReferences);
-                    return;
-                }
-                catch
-                {
-                    // Can't handle this error in the explorer extension.
-                }
-            }
-
+            // The settings are reloaded when they change, so new or edited presets show up without restarting explorer.
+            // The check is a cheap timestamp comparison, the file is only parsed again when it changed (github issue #772).
+            string settingsFilePath = null;
             try
             {
-                XmlHelpers.LoadFromFile("Settings", PathHelpers.DefaultSettingsFilePath, out this.presetReferences);
+                settingsFilePath = File.Exists(PathHelpers.UserSettingsFilePath) ? PathHelpers.UserSettingsFilePath : PathHelpers.DefaultSettingsFilePath;
             }
             catch
             {
                 // Can't handle this error in the explorer extension.
+            }
+
+            System.DateTime timestamp = System.DateTime.MinValue;
+            try
+            {
+                if (!string.IsNullOrEmpty(settingsFilePath) && File.Exists(settingsFilePath))
+                {
+                    timestamp = File.GetLastWriteTimeUtc(settingsFilePath);
+                }
+            }
+            catch
+            {
+                // Can't handle this error in the explorer extension.
+            }
+
+            if (this.presetReferences != null && settingsFilePath == this.loadedSettingsFilePath && timestamp == this.loadedSettingsFileTimestamp)
+            {
+                return;
+            }
+
+            PresetReference[] loadedPresetReferences = null;
+            if (!string.IsNullOrEmpty(settingsFilePath))
+            {
+                try
+                {
+                    XmlHelpers.LoadFromFile("Settings", settingsFilePath, out loadedPresetReferences);
+                }
+                catch
+                {
+                    // The file may be being written by File Converter right now: keep the previous presets and try again next time (github issue #798).
+                    loadedPresetReferences = null;
+                }
+            }
+
+            if (loadedPresetReferences != null)
+            {
+                this.presetReferences = loadedPresetReferences;
+                this.loadedSettingsFilePath = settingsFilePath;
+                this.loadedSettingsFileTimestamp = timestamp;
+            }
+            else if (this.presetReferences == null)
+            {
+                // Never keep a null list: the menu code would throw and the File Converter menu would disappear.
+                this.presetReferences = new PresetReference[0];
             }
         }
 

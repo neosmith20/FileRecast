@@ -14,15 +14,17 @@ namespace FileConverter
             }
         }
         
-        public static void SaveToFile<T>(string root, string path, T objectToSerialize)
+        public static bool SaveToFile<T>(string root, string path, T objectToSerialize)
         {
             try
             {
                 FileConverterExtension.XmlHelpers.SaveToFile(root, path, objectToSerialize);
+                return true;
             }
             catch (System.Exception exception)
             {
                 Diagnostics.Debug.LogError("Fail to save asset of type '" + typeof(T) + "'. The following exception was raised:\n " + exception.Message);
+                return false;
             }
         }
     }

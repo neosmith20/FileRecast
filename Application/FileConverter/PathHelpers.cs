@@ -16,7 +16,7 @@ namespace FileConverter
         private static Regex pathRegex = new Regex(@"^(?:\\\\[^\\/:*?""<>|\r\n]+\\|[a-zA-Z]:\\)(?:[^\\/:*?""<>|\r\n]+\\)*[^\.\\/:*?""<>|\r\n][^\\/:*?""<>|\r\n]*$");
         private static Regex filenameRegex = new Regex(@"[^\\]*", RegexOptions.RightToLeft);
         private static Regex directoryRegex = new Regex(@"^(?<drive>\\\\[^\\/:*?""""<>|\r\n]+\\|[A-Za-z]:\\)(?:(?<folders>[^\\]*)\\)*");
-        private static Regex dateRegex = new Regex(@"\(d:(?<format>[^)]*)\)");
+        private static Regex templateTokenRegex = new Regex(@"\((?:path|p|filename|f|F|outputext|o|O|inputext|i|I|p:(?:d|documents|m|music|v|videos|p|pictures)|[dD][0-9]+|n:[ic])\)|\(d:(?<format>[^)]*)\)");
 
         public static bool IsPathDriveLetterValid(string path)
         {
@@ -95,6 +95,34 @@ namespace FileConverter
             }
         }
 
+        /// <summary>
+        /// Deletes a file if it exists, without throwing (the failure is logged).
+        /// </summary>
+        /// <param name="path">The path of the file to delete.</param>
+        /// <returns>True if the file does not exist anymore.</returns>
+        public static bool TryDeleteFile(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return true;
+            }
+
+            try
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    System.IO.File.Delete(path);
+                }
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.Log($"Can't delete file '{path}': {exception.Message}");
+                return false;
+            }
+        }
+
         public static string GenerateUniquePath(string path, params string[] blacklist)
         {
             string baseExtension = System.IO.Path.GetExtension(path);
@@ -146,9 +174,10 @@ namespace FileConverter
                 return "Invalid input file path (argument 0).";
             }
 
-            string inputExtension = System.IO.Path.GetExtension(inputFilePath).Substring(1);
-            string inputPathWithoutExtension = inputFilePath.Substring(0, inputFilePath.Length - inputExtension.Length - 1);
-            string outputExtension = outputFileExtension.ToString().ToLowerInvariant();
+            string inputExtension = System.IO.Path.GetExtension(inputFilePath);
+            inputExtension = string.IsNullOrEmpty(inputExtension) ? string.Empty : inputExtension.Substring(1);
+            string inputPathWithoutExtension = inputExtension.Length > 0 ? inputFilePath.Substring(0, inputFilePath.Length - inputExtension.Length - 1) : inputFilePath;
+            string outputExtension = Helpers.GetOutputTypeExtension(outputFileExtension);
 
             if (string.IsNullOrEmpty(outputFilePathTemplate))
             {
@@ -157,7 +186,7 @@ namespace FileConverter
             }
 
             string fileName = System.IO.Path.GetFileName(inputPathWithoutExtension);
-            string parentDirectory = System.IO.Path.GetDirectoryName(inputPathWithoutExtension);
+            string parentDirectory = System.IO.Path.GetDirectoryName(inputPathWithoutExtension) ?? string.Empty;
             if (!parentDirectory.EndsWith(System.IO.Path.DirectorySeparatorChar.ToString()))
             {
                 parentDirectory += System.IO.Path.DirectorySeparatorChar;
@@ -165,50 +194,56 @@ namespace FileConverter
 
             string[] directories = parentDirectory.Substring(0, parentDirectory.Length - 1).Split(System.IO.Path.DirectorySeparatorChar);
 
-            // Generate output path from template.
-            string outputPath = outputFilePathTemplate;
-
-            outputPath = outputPath.Replace("(path)", parentDirectory);
-            outputPath = outputPath.Replace("(p)", parentDirectory);
-
-            outputPath = outputPath.Replace("(filename)", fileName);
-            outputPath = outputPath.Replace("(f)", fileName);
-            outputPath = outputPath.Replace("(F)", fileName.ToUpperInvariant());
-
-            outputPath = outputPath.Replace("(outputext)", outputExtension);
-            outputPath = outputPath.Replace("(o)", outputExtension);
-            outputPath = outputPath.Replace("(O)", outputExtension.ToUpperInvariant());
-
-            outputPath = outputPath.Replace("(inputext)", inputExtension);
-            outputPath = outputPath.Replace("(i)", inputExtension);
-            outputPath = outputPath.Replace("(I)", inputExtension.ToUpperInvariant());
+            Dictionary<string, string> replacements = new Dictionary<string, string>
+            {
+                { "(path)", parentDirectory },
+                { "(p)", parentDirectory },
+                { "(filename)", fileName },
+                { "(f)", fileName },
+                { "(F)", fileName.ToUpperInvariant() },
+                { "(outputext)", outputExtension },
+                { "(o)", outputExtension },
+                { "(O)", outputExtension.ToUpperInvariant() },
+                { "(inputext)", inputExtension },
+                { "(i)", inputExtension },
+                { "(I)", inputExtension.ToUpperInvariant() },
+                { "(n:i)", numberIndex.ToString() },
+                { "(n:c)", numberMax.ToString() },
+            };
 
             string myDocumentsFolder = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments) + "\\";
-            outputPath = outputPath.Replace("(p:d)", myDocumentsFolder);
-            outputPath = outputPath.Replace("(p:documents)", myDocumentsFolder);
+            replacements["(p:d)"] = myDocumentsFolder;
+            replacements["(p:documents)"] = myDocumentsFolder;
 
             string myMusicFolder = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyMusic) + "\\";
-            outputPath = outputPath.Replace("(p:m)", myMusicFolder);
-            outputPath = outputPath.Replace("(p:music)", myMusicFolder);
+            replacements["(p:m)"] = myMusicFolder;
+            replacements["(p:music)"] = myMusicFolder;
 
             string myVideoFolder = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyVideos) + "\\";
-            outputPath = outputPath.Replace("(p:v)", myVideoFolder);
-            outputPath = outputPath.Replace("(p:videos)", myVideoFolder);
+            replacements["(p:v)"] = myVideoFolder;
+            replacements["(p:videos)"] = myVideoFolder;
 
             string myPictureFolder = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyPictures) + "\\";
-            outputPath = outputPath.Replace("(p:p)", myPictureFolder);
-            outputPath = outputPath.Replace("(p:pictures)", myPictureFolder);
+            replacements["(p:p)"] = myPictureFolder;
+            replacements["(p:pictures)"] = myPictureFolder;
 
             for (int index = 0; index < directories.Length; index++)
             {
-                outputPath = outputPath.Replace($"(d{directories.Length - index - 1})", directories[index]);
-                outputPath = outputPath.Replace($"(D{directories.Length - index - 1})", directories[index].ToUpperInvariant());
+                replacements[$"(d{directories.Length - index - 1})"] = directories[index];
+                replacements[$"(D{directories.Length - index - 1})"] = directories[index].ToUpperInvariant();
             }
 
-            outputPath = outputPath.Replace("(n:i)", numberIndex.ToString());
-            outputPath = outputPath.Replace("(n:c)", numberMax.ToString());
+            // Generate output path from template in a single pass: only tokens written in the template are replaced.
+            // Text inserted from file and folder names is kept literally, even if it looks like a token (github issue #797).
+            string outputPath = PathHelpers.templateTokenRegex.Replace(outputFilePathTemplate, match =>
+            {
+                if (match.Groups["format"].Success)
+                {
+                    return DateTime.Now.ToString(match.Groups["format"].Value).Replace('/', '-').Replace(':', '\'');
+                }
 
-            outputPath = dateRegex.Replace(outputPath, match => DateTime.Now.ToString(match.Groups["format"].Value).Replace('/', '-').Replace(':', '\''));
+                return replacements.TryGetValue(match.Value, out string replacement) ? replacement : match.Value;
+            });
 
             outputPath += "." + outputExtension;
 

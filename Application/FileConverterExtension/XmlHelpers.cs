@@ -23,7 +23,9 @@ namespace FileConverterExtension
 
             XmlSerializer serializer = new XmlSerializer(typeof(T), xmlRoot);
 
-            using (StreamReader reader = new StreamReader(path))
+            // Share the file with other readers and writers: the explorer extension and the application may access it at the same time.
+            using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (StreamReader reader = new StreamReader(stream))
             {
                 XmlReaderSettings xmlReaderSettings = new XmlReaderSettings
                 {

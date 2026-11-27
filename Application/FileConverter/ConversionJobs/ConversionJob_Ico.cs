@@ -19,8 +19,9 @@ namespace FileConverter.ConversionJobs
         {
             base.Cancel();
 
-            this.pngConversionJob.Cancel();
-            this.icoConversionJob.Cancel();
+            // Sub jobs may not exist if the initialization failed.
+            this.pngConversionJob?.Cancel();
+            this.icoConversionJob?.Cancel();
         }
 
         protected override void Initialize()
@@ -42,10 +43,12 @@ namespace FileConverter.ConversionJobs
             intermediatePreset.SetSettingsValue(ConversionPreset.ConversionSettingKeys.ImageClampSizePowerOf2, "True");
             intermediatePreset.SetSettingsValue(ConversionPreset.ConversionSettingKeys.ImageMaximumSize, "256");
             this.pngConversionJob = ConversionJobFactory.Create(intermediatePreset, this.InputFilePath);
+            this.pngConversionJob.IsIntermediateJob = true;
             this.pngConversionJob.PrepareConversion(this.intermediateFilePath);
 
             // Convert png file into ico.
             this.icoConversionJob = new ConversionJob_FFMPEG(this.ConversionPreset, this.intermediateFilePath);
+            this.icoConversionJob.IsIntermediateJob = true;
             this.icoConversionJob.PrepareConversion(this.OutputFilePath);
         }
 
@@ -56,29 +59,34 @@ namespace FileConverter.ConversionJobs
                 throw new Exception("The conversion preset must be valid.");
             }
 
-            Diagnostics.Debug.Log(string.Empty);
-            Diagnostics.Debug.Log("Convert image to PNG (intermediate format).");
-            this.pngConversionJob.StartConversion();
-
-            if (this.pngConversionJob.State != ConversionState.Done)
+            try
             {
-                this.ConversionFailed(this.pngConversionJob.ErrorMessage);
-                return;
+                Diagnostics.Debug.Log(string.Empty);
+                Diagnostics.Debug.Log("Convert image to PNG (intermediate format).");
+                this.pngConversionJob.StartConversion();
+
+                if (this.pngConversionJob.State != ConversionState.Done)
+                {
+                    this.ConversionFailed(this.pngConversionJob.ErrorMessage);
+                    return;
+                }
+
+                Diagnostics.Debug.Log(string.Empty);
+                Diagnostics.Debug.Log("Convert png intermediate image to ICO.");
+                this.icoConversionJob.StartConversion();
+
+                if (this.icoConversionJob.State != ConversionState.Done)
+                {
+                    this.ConversionFailed(this.icoConversionJob.ErrorMessage);
+                    return;
+                }
             }
-
-            Diagnostics.Debug.Log(string.Empty);
-            Diagnostics.Debug.Log("Convert png intermediate image to ICO.");
-            this.icoConversionJob.StartConversion();
-
-            if (this.icoConversionJob.State != ConversionState.Done)
+            finally
             {
-                this.ConversionFailed(this.icoConversionJob.ErrorMessage);
-                return;
+                // Always clean the intermediate file, even when the conversion fails.
+                Diagnostics.Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
+                PathHelpers.TryDeleteFile(this.intermediateFilePath);
             }
-
-            Diagnostics.Debug.Log($"Delete intermediate file {this.intermediateFilePath}.");
-
-            File.Delete(this.intermediateFilePath);
         }
     }
 }

@@ -645,7 +645,7 @@ use maj for uppercase version</comment>
     <comment>The application will automatically terminate in {0} seconds.</comment>
   </data>
   <data name="ApplicationWillTerminateInOneSecond" xml:space="preserve">
-    <value>البرنامج سوف ينتهي تلقائيا في {1} ثانية</value>
+    <value>البرنامج سوف ينتهي تلقائيا في 1 ثانية</value>
     <comment>The application will automatically terminate in 1 second.</comment>
   </data>
   <data name="StringMiscName" xml:space="preserve">

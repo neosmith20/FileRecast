@@ -37,27 +37,51 @@ namespace FileConverter.ConversionJobs
             return channelArgs;
         }
 
-        private static string ComputeTransformArgs(ConversionPreset conversionPreset, Helpers.HardwareAccelerationMode hwAccel = Helpers.HardwareAccelerationMode.Off)
+        /// <summary>
+        /// Appends a filter to a comma separated filter chain.
+        /// </summary>
+        /// <param name="filterChain">The existing filter chain (may be empty).</param>
+        /// <param name="filter">The filter to append.</param>
+        /// <returns>The new filter chain.</returns>
+        private static string AppendFilter(string filterChain, string filter)
+        {
+            if (string.IsNullOrEmpty(filter))
+            {
+                return filterChain ?? string.Empty;
+            }
+
+            if (string.IsNullOrEmpty(filterChain))
+            {
+                return filter;
+            }
+
+            return filterChain + "," + filter;
+        }
+
+        /// <summary>
+        /// Compute the scale and rotation filters (run on the CPU, so they work whatever the encoder is).
+        /// </summary>
+        /// <param name="conversionPreset">The conversion preset.</param>
+        /// <returns>The filter chain (without the -vf option).</returns>
+        private static string ComputeTransformArgs(ConversionPreset conversionPreset)
         {
             float scaleFactor = conversionPreset.GetSettingsValue<float>(ConversionPreset.ConversionSettingKeys.VideoScale);
+            if (scaleFactor <= 0f)
+            {
+                scaleFactor = 1f;
+            }
+
+            string scaleFactorString = scaleFactor.ToString("0.###", CultureInfo.InvariantCulture);
             string scaleArgs = string.Empty;
 
             if (conversionPreset.OutputType == OutputType.Mkv || conversionPreset.OutputType == OutputType.Mp4)
             {
-                // This presets use h264 codec, the size of the video need to be divisible by 2.
-                switch (hwAccel)
-                {
-                    case Helpers.HardwareAccelerationMode.CUDA:
-                        scaleArgs = string.Format("scale_cuda=trunc(iw*{0}/2)*2:trunc(ih*{0}/2)*2:format=yuv420p", scaleFactor.ToString("#.##", CultureInfo.InvariantCulture));
-                        break;
-                    default:
-                        scaleArgs = string.Format("scale=trunc(iw*{0}/2)*2:trunc(ih*{0}/2)*2", scaleFactor.ToString("#.##", CultureInfo.InvariantCulture));
-                        break;
-                }
+                // These presets use H.264/H.265/AV1 codecs with 4:2:0 chroma subsampling: the size of the video needs to be divisible by 2.
+                scaleArgs = string.Format("scale=trunc(iw*{0}/2)*2:trunc(ih*{0}/2)*2", scaleFactorString);
             }
             else if (Math.Abs(scaleFactor - 1f) >= 0.005f)
             {
-                scaleArgs = string.Format("scale=iw*{0}:ih*{0}", scaleFactor.ToString("#.##", CultureInfo.InvariantCulture));
+                scaleArgs = string.Format("scale=iw*{0}:ih*{0}", scaleFactorString);
             }
 
             float rotationAngleInDegrees = conversionPreset.GetSettingsValue<float>(ConversionPreset.ConversionSettingKeys.VideoRotation);
@@ -88,33 +112,168 @@ namespace FileConverter.ConversionJobs
             }
 
             // Build vf args content (scale=..., transpose=...)
-            string transformArgs = string.Empty;
-            if (!string.IsNullOrEmpty(scaleArgs))
+            return ConversionJob_FFMPEG.AppendFilter(scaleArgs, rotationArgs);
+        }
+
+        /// <summary>
+        /// Compute the video encoder arguments for the MP4 and MKV outputs.
+        /// </summary>
+        /// <param name="codec">The video codec.</param>
+        /// <param name="mode">The hardware acceleration mode (Off for software encoding, Auto must already be resolved).</param>
+        /// <param name="quality">The quality setting (0-51, higher is better).</param>
+        /// <param name="encodingSpeed">The encoding speed setting.</param>
+        /// <param name="inputArgs">Returns the arguments to put before the input file (hardware decoding).</param>
+        /// <param name="pixelFormat">Returns the pixel format expected by the encoder.</param>
+        /// <returns>The encoder arguments.</returns>
+        private string ComputeVideoEncoderArgs(VideoCodec codec, Helpers.HardwareAccelerationMode mode, int quality, VideoEncodingSpeed encodingSpeed, out string inputArgs, out string pixelFormat)
+        {
+            int h264Crf = this.H264QualityToCRF(quality);
+            int av1Crf = ConversionJob_FFMPEG.H264CrfToAV1Crf(h264Crf);
+
+            switch (mode)
             {
-                transformArgs += scaleArgs;
+                case Helpers.HardwareAccelerationMode.CUDA:
+                    {
+                        // NVIDIA: decode with NVDEC when possible (ffmpeg silently falls back to software decoding otherwise),
+                        // frames are downloaded to system memory so CPU filters (scale, rotate) can be used, then encoded with NVENC.
+                        inputArgs = "-hwaccel cuda";
+                        pixelFormat = "yuv420p";
+
+                        string encoder = HardwareEncoderDetector.GetHardwareEncoderName(codec, mode);
+                        int nvencQuality = Math.Max(1, Math.Min(51, h264Crf));
+
+                        // Constant quality mode (VBR with a target quality and no bitrate limit).
+                        return $"-c:v {encoder} -preset {this.H264EncodingSpeedToNVENCPreset(encodingSpeed)} -tune hq -rc vbr -cq {nvencQuality} -b:v 0";
+                    }
+
+                case Helpers.HardwareAccelerationMode.AMF:
+                    {
+                        // AMD: decode with D3D11VA when possible, encode with AMF.
+                        inputArgs = "-hwaccel d3d11va";
+                        pixelFormat = "nv12";
+
+                        string encoder = HardwareEncoderDetector.GetHardwareEncoderName(codec, mode);
+                        string amfQuality = this.H264EncodingSpeedToAMFQuality(encodingSpeed);
+
+                        if (codec == VideoCodec.AV1)
+                        {
+                            // AV1 AMF quantizers range is 0-255.
+                            int amfAv1QP = Math.Max(0, Math.Min(255, av1Crf * 4));
+                            return $"-c:v {encoder} -usage transcoding -quality {amfQuality} -rc cqp -qp_i {amfAv1QP} -qp_p {amfAv1QP}";
+                        }
+
+                        int amfQP = Math.Max(0, Math.Min(51, h264Crf));
+                        if (codec == VideoCodec.H265)
+                        {
+                            return $"-c:v {encoder} -usage transcoding -quality {amfQuality} -rc cqp -qp_i {amfQP} -qp_p {amfQP}";
+                        }
+
+                        int amfBFrameQP = Math.Min(51, amfQP + 2);
+                        return $"-c:v {encoder} -usage transcoding -quality {amfQuality} -rc cqp -qp_i {amfQP} -qp_p {amfQP} -qp_b {amfBFrameQP}";
+                    }
+
+                case Helpers.HardwareAccelerationMode.QSV:
+                    {
+                        // Intel: decode with D3D11VA when possible, encode with Quick Sync (oneVPL) in intelligent constant quality mode.
+                        inputArgs = "-hwaccel d3d11va";
+                        pixelFormat = "nv12";
+
+                        string encoder = HardwareEncoderDetector.GetHardwareEncoderName(codec, mode);
+                        int qsvQuality = codec == VideoCodec.AV1 ? Math.Max(1, Math.Min(255, av1Crf * 4)) : Math.Max(1, Math.Min(51, h264Crf));
+
+                        return $"-c:v {encoder} -preset {this.H264EncodingSpeedToQSVPreset(encodingSpeed)} -global_quality {qsvQuality}";
+                    }
+
+                default:
+                    {
+                        inputArgs = string.Empty;
+                        pixelFormat = "yuv420p";
+
+                        switch (codec)
+                        {
+                            case VideoCodec.H265:
+                                // x265 CRF 28 is roughly equivalent to x264 CRF 23.
+                                int x265Crf = Math.Min(51, h264Crf + 5);
+                                return $"-c:v libx265 -preset {this.H264EncodingSpeedToPreset(encodingSpeed)} -crf {x265Crf} -x265-params log-level=error";
+
+                            case VideoCodec.AV1:
+                                if (HardwareEncoderDetector.IsEncoderAvailable(this.ffmpegPath, "libsvtav1"))
+                                {
+                                    return $"-c:v libsvtav1 -preset {ConversionJob_FFMPEG.EncodingSpeedToSvtAv1Preset(encodingSpeed)} -crf {av1Crf}";
+                                }
+
+                                // libaom is slower, use multithreading and a fast enough default speed.
+                                return $"-c:v libaom-av1 -cpu-used {ConversionJob_FFMPEG.EncodingSpeedToAomCpuUsed(encodingSpeed)} -row-mt 1 -crf {av1Crf} -b:v 0";
+
+                            default:
+                                return $"-c:v libx264 -preset {this.H264EncodingSpeedToPreset(encodingSpeed)} -crf {h264Crf}";
+                        }
+                    }
+            }
+        }
+
+        /// <summary>
+        /// Converts a H.264 constant rate factor (0-51) into an AV1 one (0-63) giving a similar visual quality.
+        /// </summary>
+        /// <param name="h264Crf">The H.264 CRF.</param>
+        /// <returns>The AV1 CRF.</returns>
+        private static int H264CrfToAV1Crf(int h264Crf)
+        {
+            return Math.Max(0, Math.Min(63, (int)Math.Round(h264Crf * 1.3f)));
+        }
+
+        private static int EncodingSpeedToSvtAv1Preset(VideoEncodingSpeed encodingSpeed)
+        {
+            // SVT-AV1 presets range from 0 (slowest) to 13 (fastest).
+            switch (encodingSpeed)
+            {
+                case VideoEncodingSpeed.UltraFast:
+                    return 12;
+                case VideoEncodingSpeed.SuperFast:
+                    return 11;
+                case VideoEncodingSpeed.VeryFast:
+                    return 10;
+                case VideoEncodingSpeed.Faster:
+                    return 9;
+                case VideoEncodingSpeed.Fast:
+                    return 8;
+                case VideoEncodingSpeed.Medium:
+                    return 7;
+                case VideoEncodingSpeed.Slow:
+                    return 5;
+                case VideoEncodingSpeed.Slower:
+                    return 4;
+                case VideoEncodingSpeed.VerySlow:
+                    return 2;
             }
 
-            if (!string.IsNullOrEmpty(rotationArgs))
-            {
-                if (!string.IsNullOrEmpty(transformArgs))
-                {
-                    transformArgs += ",";
-                }
+            throw new ArgumentOutOfRangeException(nameof(encodingSpeed), encodingSpeed, "Unknown encoding speed.");
+        }
 
-                transformArgs += rotationArgs;
+        private static int EncodingSpeedToAomCpuUsed(VideoEncodingSpeed encodingSpeed)
+        {
+            // libaom cpu-used ranges from 0 (slowest) to 8 (fastest).
+            switch (encodingSpeed)
+            {
+                case VideoEncodingSpeed.UltraFast:
+                case VideoEncodingSpeed.SuperFast:
+                    return 8;
+                case VideoEncodingSpeed.VeryFast:
+                    return 7;
+                case VideoEncodingSpeed.Faster:
+                case VideoEncodingSpeed.Fast:
+                    return 6;
+                case VideoEncodingSpeed.Medium:
+                    return 5;
+                case VideoEncodingSpeed.Slow:
+                    return 4;
+                case VideoEncodingSpeed.Slower:
+                    return 3;
+                case VideoEncodingSpeed.VerySlow:
+                    return 2;
             }
 
-            if (hwAccel != Helpers.HardwareAccelerationMode.CUDA && (conversionPreset.OutputType == OutputType.Mkv || conversionPreset.OutputType == OutputType.Mp4))
-            {
-                // For H.264 in MP4/MKV, force yuv420p for broad player compatibility:
-                // http://trac.ffmpeg.org/wiki/Encode/H.264#Encodingfordumbplayers
-                // - Software encoding and non-CUDA hardware (e.g., AMF) come through this path.
-                // - CUDA is excluded here because the scale_cuda path above already sets format=yuv420p.
-                transformArgs += (transformArgs.Length > 0 ? "," : string.Empty) + "format=yuv420p";
-                //// TODO: maybe there should be an option for this on the settings?
-            }
-
-            return transformArgs;
+            throw new ArgumentOutOfRangeException(nameof(encodingSpeed), encodingSpeed, "Unknown encoding speed.");
         }
 
         /// <summary>
@@ -360,6 +519,42 @@ namespace FileConverter.ConversionJobs
 
                 case VideoEncodingSpeed.VerySlow:
                     return "p7";
+            }
+
+            throw new ArgumentOutOfRangeException(nameof(encodingSpeed), encodingSpeed, "Unknown H264 encoding speed.");
+        }
+
+        /// <summary>
+        /// Convert video encoding speed to Intel Quick Sync preset.
+        /// </summary>
+        /// <param name="encodingSpeed">The encoding speed.</param>
+        /// <returns>The QSV preset.</returns>
+        private string H264EncodingSpeedToQSVPreset(VideoEncodingSpeed encodingSpeed)
+        {
+            switch (encodingSpeed)
+            {
+                case VideoEncodingSpeed.UltraFast:
+                case VideoEncodingSpeed.SuperFast:
+                case VideoEncodingSpeed.VeryFast:
+                    return "veryfast";
+
+                case VideoEncodingSpeed.Faster:
+                    return "faster";
+
+                case VideoEncodingSpeed.Fast:
+                    return "fast";
+
+                case VideoEncodingSpeed.Medium:
+                    return "medium";
+
+                case VideoEncodingSpeed.Slow:
+                    return "slow";
+
+                case VideoEncodingSpeed.Slower:
+                    return "slower";
+
+                case VideoEncodingSpeed.VerySlow:
+                    return "veryslow";
             }
 
             throw new ArgumentOutOfRangeException(nameof(encodingSpeed), encodingSpeed, "Unknown H264 encoding speed.");
