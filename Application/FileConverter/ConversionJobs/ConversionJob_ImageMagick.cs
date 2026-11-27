@@ -96,40 +96,7 @@ namespace FileConverter.ConversionJobs
             else
             {
                 this.pageCount = 1;
-                MagickReadSettings readSettings = new MagickReadSettings();
-
-                string inputExtension = System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant();
-                switch (inputExtension)
-                {
-                    case ".avif":
-                        // Explicitly set AVIF format for proper reading
-                        readSettings.Format = MagickFormat.Avif;
-                        break;
-
-                    case ".cr2":
-                        // Requires an explicit image format otherwise the image is interpreted as a TIFF image.
-                        readSettings.Format = MagickFormat.Cr2;
-                        break;
-
-                    case ".dng":
-                        // Requires an explicit image format otherwise the image is interpreted as a TIFF image.
-                        readSettings.Format = MagickFormat.Dng;
-                        break;
-
-                    case ".gif":
-                        // Get the first frame of the gif for conversion.
-                        // Maybe in the future make this user selectable.
-                        readSettings.FrameIndex = 0;
-                        break;
-
-                    case ".svg":
-                        // Keep svg transparency (github PR #808), formats without alpha channel get a white background.
-                        readSettings.BackgroundColor = this.OutputSupportsTransparency() ? MagickColors.Transparent : MagickColors.White;
-                        break;
-
-                    default:
-                        break;
-                }
+                MagickReadSettings readSettings = ConversionJob_ImageMagick.CreateImageReadSettings(this.InputFilePath, this.OutputSupportsTransparency());
 
                 using (MagickImage image = new MagickImage(this.InputFilePath, readSettings))
                 {
@@ -139,7 +106,53 @@ namespace FileConverter.ConversionJobs
             }
         }
 
-        private static void SetupGhostscriptDirectory()
+        /// <summary>
+        /// Read settings for an image (not pdf) input file.
+        /// </summary>
+        /// <param name="inputFilePath">The image path.</param>
+        /// <param name="outputSupportsTransparency">Whether the output keeps transparency (otherwise svg files get a white background).</param>
+        /// <returns>The read settings.</returns>
+        internal static MagickReadSettings CreateImageReadSettings(string inputFilePath, bool outputSupportsTransparency)
+        {
+            MagickReadSettings readSettings = new MagickReadSettings();
+
+            string inputExtension = System.IO.Path.GetExtension(inputFilePath).ToLowerInvariant();
+            switch (inputExtension)
+            {
+                case ".avif":
+                    // Explicitly set AVIF format for proper reading
+                    readSettings.Format = MagickFormat.Avif;
+                    break;
+
+                case ".cr2":
+                    // Requires an explicit image format otherwise the image is interpreted as a TIFF image.
+                    readSettings.Format = MagickFormat.Cr2;
+                    break;
+
+                case ".dng":
+                    // Requires an explicit image format otherwise the image is interpreted as a TIFF image.
+                    readSettings.Format = MagickFormat.Dng;
+                    break;
+
+                case ".gif":
+                    // Get the first frame of the gif for conversion.
+                    // Maybe in the future make this user selectable.
+                    readSettings.FrameIndex = 0;
+                    break;
+
+                case ".svg":
+                    // Keep svg transparency (github PR #808), formats without alpha channel get a white background.
+                    readSettings.BackgroundColor = outputSupportsTransparency ? MagickColors.Transparent : MagickColors.White;
+                    break;
+
+                default:
+                    break;
+            }
+
+            return readSettings;
+        }
+
+        internal static void SetupGhostscriptDirectory()
         {
             string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
             MagickNET.SetGhostscriptDirectory(applicationDirectory);

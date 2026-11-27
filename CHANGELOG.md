@@ -3,6 +3,9 @@
 ## Version 2.4
 
 - New: Windows 11 context menu: "File Converter" now appears in the new compact menu, not only under "Show more options".
+- New: Dark mode: new "Theme" setting (same as Windows, light or dark) (github issue #771).
+- New: Pdf output can combine all the selected images and pdf files into one pdf file (github issue #769).
+- New: Mp4 and Mkv outputs: choose the audio track (or keep all of them) and burn a subtitle track into the picture (github issue #768).
 - Fix: The explorer extension is now native code: it no longer loads the .NET runtime into every program that opens a file dialog, which caused crashes and slowdowns in other applications (github issue #783).
 - Fix: Very large selections (thousands of files) are passed through a temporary list file that is deleted after use.
 - Tech: Remove the SharpShell dependency. Upgrading from an older version removes the former extension registration.

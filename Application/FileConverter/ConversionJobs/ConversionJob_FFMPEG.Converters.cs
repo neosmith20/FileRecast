@@ -43,6 +43,37 @@ namespace FileConverter.ConversionJobs
         /// <param name="filterChain">The existing filter chain (may be empty).</param>
         /// <param name="filter">The filter to append.</param>
         /// <returns>The new filter chain.</returns>
+        /// <summary>
+        /// Quotes a file path for a filter option inside -vf (for example the subtitles filter).
+        /// Two escaping levels: the filter option value (\ ' :) then the filter graph (single quotes).
+        /// See https://ffmpeg.org/ffmpeg-filters.html#Notes-on-filtergraph-escaping.
+        /// </summary>
+        /// <param name="path">The file path.</param>
+        /// <returns>The quoted value.</returns>
+        internal static string EscapeFilterPath(string path)
+        {
+            string optionValue = path.Replace('\\', '/').Replace("'", "\\'").Replace(":", "\\:");
+            return "'" + optionValue.Replace("'", "'\\''") + "'";
+        }
+
+        /// <summary>
+        /// Computes the stream selection (-map) for the audio track setting, empty to let ffmpeg choose.
+        /// </summary>
+        /// <param name="audioTrack">0: automatic, -1: all the audio tracks, n: the n-th audio track.</param>
+        /// <param name="keepSubtitles">Whether all the subtitle streams are kept (mkv).</param>
+        /// <returns>The arguments.</returns>
+        internal static string ComputeAudioTrackMapArgs(int audioTrack, bool keepSubtitles)
+        {
+            if (audioTrack == 0)
+            {
+                return string.Empty;
+            }
+
+            string audioMap = audioTrack < 0 ? "-map 0:a?" : $"-map 0:a:{audioTrack - 1}";
+            string subtitleMap = keepSubtitles ? " -map 0:s?" : string.Empty;
+            return $"-map 0:v:0 {audioMap}{subtitleMap}";
+        }
+
         private static string AppendFilter(string filterChain, string filter)
         {
             if (string.IsNullOrEmpty(filter))

@@ -74,6 +74,16 @@ namespace FileConverter.ConversionJobs
                VideoEncodingSpeed.VerySlow,
            };
 
+        /// <summary>
+        /// Gets the choices of the audio track setting: 0 automatic, -1 all the tracks, n the n-th track.
+        /// </summary>
+        public static int[] AudioTracks => new[] { 0, -1, 1, 2, 3, 4, 5, 6, 7, 8 };
+
+        /// <summary>
+        /// Gets the choices of the burnt-in subtitles setting: 0 none, n the n-th subtitle track.
+        /// </summary>
+        public static int[] SubtitleTracks => new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+
         public static VideoCodec[] VideoCodecs => new[]
             {
                 VideoCodec.H264,
@@ -366,15 +376,28 @@ namespace FileConverter.ConversionJobs
                         string pixelFormat;
                         string videoCodecArgs = this.ComputeVideoEncoderArgs(videoCodec, hardwareAccelerationMode, videoEncodingQuality, videoEncodingSpeed, out inputArgs, out pixelFormat);
 
+                        // Audio track and burnt-in subtitles (github issue #768).
+                        int audioTrack = this.ConversionPreset.GetSettingsValue<int>(ConversionPreset.ConversionSettingKeys.AudioTrack);
+                        int subtitleTrack = this.ConversionPreset.GetSettingsValue<int>(ConversionPreset.ConversionSettingKeys.SubtitleTrack);
+
                         // Filters always run on the CPU (decoded frames are downloaded from the GPU if needed), so rotation and scaling work with every encoder.
                         string transformArgs = ConversionJob_FFMPEG.ComputeTransformArgs(this.ConversionPreset);
+                        if (subtitleTrack > 0)
+                        {
+                            // Text subtitles (srt, ass, ...) are drawn on the picture.
+                            transformArgs = ConversionJob_FFMPEG.AppendFilter(transformArgs, $"subtitles={ConversionJob_FFMPEG.EscapeFilterPath(this.InputFilePath)}:si={subtitleTrack - 1}");
+                        }
+
                         transformArgs = ConversionJob_FFMPEG.AppendFilter(transformArgs, $"format={pixelFormat}");
                         string videoFilteringArgs = ConversionJob_FFMPEG.Encapsulate("-vf", transformArgs);
 
                         string audioArgs = "-an";
+                        string mapArgs = string.Empty;
                         if (this.ConversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.EnableAudio))
                         {
                             audioArgs = $"-c:a aac -qscale:a {this.AACBitrateToQualityIndex(audioEncodingBitrate)}";
+                            bool keepSubtitles = this.ConversionPreset.OutputType == OutputType.Mkv && subtitleTrack <= 0;
+                            mapArgs = ConversionJob_FFMPEG.ComputeAudioTrackMapArgs(audioTrack, keepSubtitles);
                         }
 
                         string containerArgs;
@@ -389,13 +412,18 @@ namespace FileConverter.ConversionJobs
                                 containerArgs += " -tag:v hvc1";
                             }
                         }
+                        else if (subtitleTrack > 0)
+                        {
+                            // The subtitles are drawn on the picture: don't keep them as a separate track too.
+                            containerArgs = "-sn";
+                        }
                         else
                         {
                             // MKV can store any subtitle: keep them as they are.
                             containerArgs = "-c:s copy";
                         }
 
-                        string encoderArgs = $"{videoCodecArgs} {audioArgs} {videoFilteringArgs} {containerArgs}";
+                        string encoderArgs = $"{mapArgs} {videoCodecArgs} {audioArgs} {videoFilteringArgs} {containerArgs}";
 
                         string arguments = $"{baseArgs} {inputArgs} -i \"{this.InputFilePath}\" {encoderArgs} \"{this.OutputFilePath}\"";
 

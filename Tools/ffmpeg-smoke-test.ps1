@@ -125,6 +125,34 @@ try {
         Assert-Conversion "-i `"$video`" -c:v libx265 -preset ultrafast -crf 26 -x265-params log-level=error -c:a aac -qscale:a 1 -vf `"$filters`" -sn -movflags +faststart -tag:v hvc1 `"$out`"" $out
     }
 
+    # Same quoting as ConversionJob_FFMPEG.EscapeFilterPath (subtitles filter).
+    function ConvertTo-FilterPath([string]$path) {
+        $value = $path.Replace('\', '/').Replace("'", "\'").Replace(':', '\:')
+        return "'" + $value.Replace("'", "'\''") + "'"
+    }
+
+    Test-Step 'Mp4 audio track 2 and burnt-in subtitles (path with quote and brackets)' {
+        $tricky = Join-Path $work "it's [two tracks].mkv"
+        $r = Invoke-FFmpeg "-hide_banner -nostdin -y -i `"$video`" -f lavfi -i sine=frequency=880:duration=2 -i `"$subtitles`" -map 0:v -map 0:a -map 1:a -map 2 -c:v copy -c:a aac -c:s srt `"$tricky`""
+        if ($r.ExitCode -ne 0) { throw 'input with two audio tracks' }
+        $out = Join-Path $work 'tracks.mp4'
+        $burn = "subtitles=$(ConvertTo-FilterPath $tricky):si=0,format=yuv420p"
+        Assert-Conversion "-i `"$tricky`" -map 0:v:0 -map 0:a:1 -c:v libx264 -preset ultrafast -crf 28 -c:a aac -qscale:a 1 -vf `"$burn`" -sn -movflags +faststart `"$out`"" $out
+        $probe = (Invoke-FFmpeg "-hide_banner -i `"$out`"").StdErr
+        $audioStreams = ([regex]::Matches($probe, 'Stream #0:\d+.*: Audio:')).Count
+        if ($audioStreams -ne 1) { throw "Expected 1 audio stream, found $audioStreams." }
+    }
+
+    Test-Step 'Mkv all audio tracks and subtitles kept' {
+        $tricky = Join-Path $work "it's [two tracks].mkv"
+        $out = Join-Path $work 'tracks.mkv'
+        Assert-Conversion "-i `"$tricky`" -map 0:v:0 -map 0:a? -map 0:s? -c:v libx264 -preset ultrafast -crf 28 -c:a aac -qscale:a 1 -vf `"format=yuv420p`" -c:s copy `"$out`"" $out
+        $probe = (Invoke-FFmpeg "-hide_banner -i `"$out`"").StdErr
+        $audioStreams = ([regex]::Matches($probe, 'Stream #0:\d+.*: Audio:')).Count
+        $subtitleStreams = ([regex]::Matches($probe, 'Stream #0:\d+.*: Subtitle:')).Count
+        if ($audioStreams -ne 2 -or $subtitleStreams -ne 1) { throw "Expected 2 audio and 1 subtitle streams, found $audioStreams and $subtitleStreams." }
+    }
+
     Test-Step 'Mkv AV1 (software, subtitles copied)' {
         $out = Join-Path $work 'av1.mkv'
         $encoders = (Invoke-FFmpeg '-hide_banner -encoders').StdOut

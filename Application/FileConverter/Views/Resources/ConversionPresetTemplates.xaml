@@ -22,6 +22,7 @@
     <valueConverters:ConversionSettingsRelevant x:Key="ConversionSettingsRelevant"/>
     <valueConverters:HardwareAccelerationModeToString x:Key="HardwareAccelerationModeToString"/>
     <valueConverters:ApplicationThemeToString x:Key="ApplicationThemeToString"/>
+    <valueConverters:TrackNumberToString x:Key="TrackNumberToString"/>
 
     <generic:ValueConverterGroup x:Key="ConversionSettingsToEnum">
         <valueConverters:ConversionSettingsToString/>
@@ -375,6 +376,8 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <DockPanel Grid.Row="0" Grid.Column="0">
@@ -450,6 +453,31 @@
             <Label Content="{x:Static project:Resources.Quality}" Grid.Row="6" Grid.Column="0" HorizontalContentAlignment="Right" IsEnabled="{Binding Settings, ConverterParameter=EnableAudio|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=OneWay}"/>
             <controls:EncodingQualitySliderControl Grid.Row="6" Grid.Column="1" x:Name="EncodingQualitySlider" EncodingMode="AacVBR" IsEnabled="{Binding Settings, ConverterParameter=EnableAudio|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=OneWay}"
         				Bitrate="{Binding Settings, ConverterParameter=AudioBitrate|System.Double, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay, TargetNullValue=128}" />
+
+            <!-- Audio track and burnt-in subtitles (github issue #768) -->
+            <Label Content="{x:Static project:Resources.AudioTrackTitle}" Grid.Row="7" Grid.Column="0" HorizontalContentAlignment="Right" ToolTip="{x:Static project:Resources.AudioTrackTooltip}"
+                   IsEnabled="{Binding Settings, ConverterParameter=EnableAudio|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=OneWay}"/>
+            <ComboBox Grid.Row="7" Grid.Column="1" Margin="0,2,0,2" ToolTip="{x:Static project:Resources.AudioTrackTooltip}"
+                      IsEnabled="{Binding Settings, ConverterParameter=EnableAudio|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=OneWay}"
+                      ItemsSource="{Binding Path=(conversionJobs:ConversionJob_FFMPEG.AudioTracks)}"
+                      SelectedValue="{Binding Settings, ConverterParameter=AudioTrack|System.Int32, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <ContentPresenter Content="{Binding Converter={StaticResource TrackNumberToString}, ConverterParameter=Audio, Mode=OneTime}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <Label Content="{x:Static project:Resources.SubtitleTrackTitle}" Grid.Row="8" Grid.Column="0" HorizontalContentAlignment="Right" ToolTip="{x:Static project:Resources.SubtitleTrackTooltip}"/>
+            <ComboBox Grid.Row="8" Grid.Column="1" Margin="0,2,0,2" ToolTip="{x:Static project:Resources.SubtitleTrackTooltip}"
+                      ItemsSource="{Binding Path=(conversionJobs:ConversionJob_FFMPEG.SubtitleTracks)}"
+                      SelectedValue="{Binding Settings, ConverterParameter=SubtitleTrack|System.Int32, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <ContentPresenter Content="{Binding Converter={StaticResource TrackNumberToString}, ConverterParameter=Subtitle, Mode=OneTime}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </Grid>
     </DataTemplate>
 
@@ -646,6 +674,14 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="PdfSettingsDataTemplate" DataType="{x:Type fileConverter:ConversionPreset}">
+        <Grid>
+            <!-- Merge (github issue #769) -->
+            <CheckBox Margin="5" Content="{x:Static project:Resources.PdfMergeFiles}" ToolTip="{x:Static project:Resources.PdfMergeFilesTooltip}"
+                      IsChecked="{Binding Settings, ConverterParameter=PdfMergeFiles|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" />
+        </Grid>
+    </DataTemplate>
+
     <DataTemplate x:Key="PngSettingsDataTemplate" DataType="{x:Type fileConverter:ConversionPreset}">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -743,6 +779,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Ogv">
                 <Setter Property="ContentTemplate" Value="{StaticResource OgvSettingsDataTemplate}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding OutputType}" Value="Pdf">
+                <Setter Property="ContentTemplate" Value="{StaticResource PdfSettingsDataTemplate}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Png">
                 <Setter Property="ContentTemplate" Value="{StaticResource PngSettingsDataTemplate}"/>

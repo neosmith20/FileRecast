@@ -476,6 +476,8 @@ namespace FileConverter
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.AudioBitrate, "128");
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.EnableFFMPEGCustomCommand, "False");
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.FFMPEGCustomCommand, string.Empty);
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.AudioTrack, "0");
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.SubtitleTrack, "0");
                     break;
 
                 case OutputType.Mp4:
@@ -488,6 +490,8 @@ namespace FileConverter
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.AudioBitrate, "128");
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.EnableFFMPEGCustomCommand, "False");
                     this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.FFMPEGCustomCommand, string.Empty);
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.AudioTrack, "0");
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.SubtitleTrack, "0");
                     break;
 
                 case OutputType.Ogv:
@@ -571,6 +575,9 @@ namespace FileConverter
 
                 // Documents
                 case OutputType.Pdf:
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.PdfMergeFiles, "False");
+                    break;
+
                 case OutputType.Docx:
                     break;
 
@@ -637,6 +644,9 @@ namespace FileConverter
             public const string ImageRotation = "ImageRotation";
             public const string ImageClampSizePowerOf2 = "ImageClampSizePowerOf2";
             public const string ImageMaximumSize = "ImageMaximumSize";
+            public const string PdfMergeFiles = "PdfMergeFiles";
+            public const string AudioTrack = "AudioTrack";
+            public const string SubtitleTrack = "SubtitleTrack";
             public const string VideoCodec = "VideoCodec";
             public const string VideoQuality = "VideoQuality";
             public const string VideoEncodingSpeed = "VideoEncodingSpeed";

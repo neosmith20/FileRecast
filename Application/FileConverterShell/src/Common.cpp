@@ -166,8 +166,13 @@ namespace FileConverterShell
                 }
                 else if (nodeType == XmlNodeType_EndElement)
                 {
-                    if (inInputTypes && depth == 2)
+                    // Note: XmlLite does not report the same depth for an end element as for its start element, so the names are compared.
+                    const wchar_t* localName = nullptr;
+                    reader->GetLocalName(&localName, nullptr);
+
+                    if (inInputTypes)
                     {
+                        // <InputTypes> only contains text: this is its end.
                         std::wstring inputType = ToLower(Trim(text));
                         if (!inputType.empty())
                         {
@@ -176,7 +181,7 @@ namespace FileConverterShell
 
                         inInputTypes = false;
                     }
-                    else if (depth == 1)
+                    else if (localName != nullptr && wcscmp(localName, L"ConversionPreset") == 0)
                     {
                         currentPreset = nullptr;
                     }

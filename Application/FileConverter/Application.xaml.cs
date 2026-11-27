@@ -449,9 +449,31 @@ namespace FileConverter
                 Debug.Log($"Create jobs for conversion preset: '{conversionPreset.FullName}'");
                 try
                 {
+                    // Pdf output with the "combine" option: the images and pdf files go in a single pdf file (github issue #769).
+                    List<string> filesToMerge = new List<string>();
+                    if (conversionPreset.OutputType == OutputType.Pdf && conversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.PdfMergeFiles))
+                    {
+                        filesToMerge.AddRange(filePaths.FindAll(ConversionJob_PdfMerge.CanMerge));
+                    }
+
+                    if (filesToMerge.Count > 1)
+                    {
+                        Debug.Log($"Combine {filesToMerge.Count} files into one pdf file.");
+                        conversionService.RegisterConversionJob(new ConversionJob_PdfMerge(conversionPreset, filesToMerge));
+                    }
+                    else
+                    {
+                        filesToMerge.Clear();
+                    }
+
                     for (int index = 0; index < filePaths.Count; index++)
                     {
                         string inputFilePath = filePaths[index];
+                        if (filesToMerge.Contains(inputFilePath))
+                        {
+                            continue;
+                        }
+
                         ConversionJob conversionJob = ConversionJobFactory.Create(conversionPreset, inputFilePath);
 
                         conversionService.RegisterConversionJob(conversionJob);

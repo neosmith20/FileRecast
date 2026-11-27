@@ -1704,5 +1704,113 @@ namespace FileConverter.Properties {
                 return ResourceManager.GetString("ThemeHelp", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adding file {0} of {1}.
+        /// </summary>
+        public static string ConversionStateMergingFile {
+            get {
+                return ResourceManager.GetString("ConversionStateMergingFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Combine all the selected files into one pdf file.
+        /// </summary>
+        public static string PdfMergeFiles {
+            get {
+                return ResourceManager.GetString("PdfMergeFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Images and pdf files selected together are put in a single pdf file, in the order of the selection, named after the first file..
+        /// </summary>
+        public static string PdfMergeFilesTooltip {
+            get {
+                return ResourceManager.GetString("PdfMergeFilesTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Audio track.
+        /// </summary>
+        public static string AudioTrackTitle {
+            get {
+                return ResourceManager.GetString("AudioTrackTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic.
+        /// </summary>
+        public static string AudioTrackAutomatic {
+            get {
+                return ResourceManager.GetString("AudioTrackAutomatic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All the audio tracks.
+        /// </summary>
+        public static string AudioTrackAll {
+            get {
+                return ResourceManager.GetString("AudioTrackAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Track {0}.
+        /// </summary>
+        public static string AudioTrackNumber {
+            get {
+                return ResourceManager.GetString("AudioTrackNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Which audio track(s) of the input file to keep. Automatic: the one ffmpeg considers the best (usually the first one)..
+        /// </summary>
+        public static string AudioTrackTooltip {
+            get {
+                return ResourceManager.GetString("AudioTrackTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Burn subtitles.
+        /// </summary>
+        public static string SubtitleTrackTitle {
+            get {
+                return ResourceManager.GetString("SubtitleTrackTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No.
+        /// </summary>
+        public static string SubtitleTrackNone {
+            get {
+                return ResourceManager.GetString("SubtitleTrackNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subtitle track {0}.
+        /// </summary>
+        public static string SubtitleTrackNumber {
+            get {
+                return ResourceManager.GetString("SubtitleTrackNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Draws a text subtitle track (srt, ass, ...) of the input file on the picture. Picture-based subtitles (DVD, Blu-ray) are not supported..
+        /// </summary>
+        public static string SubtitleTrackTooltip {
+            get {
+                return ResourceManager.GetString("SubtitleTrackTooltip", resourceCulture);
+            }
+        }
     }
 }
