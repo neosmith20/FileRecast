@@ -38,7 +38,7 @@
 - Fixes: Settings file could be corrupted if the application was closed while saving.
 - Fixes: Gimp (xcf) files could not be selected in the preset input types.
 - Fixes: Italian and Simplified/Traditional Chinese translation updates (thanks to speedlorenzo12, sr093906 and info2511) (github PR #712, #698, #763).
-- Tech: Update ffmpeg to v9.1 and Magick.NET to v14.14 (fixes known ImageMagick vulnerabilities).
+- Tech: Update ffmpeg to v9.1 and Magick.NET to v14.17 (fixes known ImageMagick vulnerabilities).
 - Tech: Continuous integration on GitHub Actions: Windows build of the application and the installer, code analysis, static checks (Tools/CodeCheck), ffmpeg smoke tests and unit tests.
 
 ## Version 2.2

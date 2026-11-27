@@ -65,7 +65,10 @@ jobs:
 
           # Summary of the compiler and analyzer warnings (they are reported, the build only fails on errors).
           $warnings = Get-Content build.log -ErrorAction SilentlyContinue | Where-Object { $_ -match ': warning (\w+\d+)' } | ForEach-Object { ($_ -replace '^\s+', '') -replace '\s+\[[^\]]+\]$', '' } | Sort-Object -Unique
-          Write-Host "--- Warnings ---"
+          $analyzersActive = Select-String -Path build.log -Pattern 'Microsoft.CodeAnalysis.NetAnalyzers.dll' -Quiet
+          Write-Host "Build log: $((Get-Content build.log).Count) lines. .NET code analyzers active: $analyzersActive"
+          if (-not $analyzersActive) { Write-Host "::warning title=Code analysis::The .NET code analyzers did not run." }
+          Write-Host "--- Warnings ($($warnings.Count)) ---"
           $warnings | Write-Host
           $byRule = $warnings | ForEach-Object { if ($_ -match 'warning (\w+\d+)') { $Matches[1] } } | Group-Object | Sort-Object Count -Descending
           "## Build warnings: $($warnings.Count)" | Out-File $env:GITHUB_STEP_SUMMARY -Append
