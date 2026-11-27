@@ -19,7 +19,7 @@ on:
         default: ''
   push:
     branches: [integration]
-    paths: ['Middleware/ffmpeg/ffmpeg.version']
+    paths: ['Middleware/ffmpeg/ffmpeg.version', '.github/workflows/update-ffmpeg.yml']
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
 
@@ -49,8 +49,14 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
           function Fail([string]$message) { Write-Host "::error title=Update ffmpeg::$message"; exit 1 }
+          # Download small text files as text (Invoke-RestMethod would parse "9.0" as a number).
+          function Get-Text([string]$url) {
+            $file = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString('N') + '.txt')
+            Invoke-WebRequest -Uri $url -OutFile $file
+            return (Get-Content $file -Raw).Trim()
+          }
 
-          $latest = (Invoke-RestMethod 'https://www.gyan.dev/ffmpeg/builds/release-version').Trim()
+          $latest = Get-Text 'https://www.gyan.dev/ffmpeg/builds/release-version'
           $version = "$env:INPUT_VERSION".Trim()
           if (-not $version) { $version = (Get-Content 'Middleware/ffmpeg/ffmpeg.version' -TotalCount 1).Trim() }
           if ($version -eq 'latest') { $version = $latest }
@@ -81,7 +87,7 @@ jobs:
           $expectedHash = "$env:INPUT_SHA256".Trim().ToLowerInvariant()
           if (-not $expectedHash) {
             if ($version -ne $latest) { Fail "ffmpeg $version is not the latest gyan.dev release ($latest): give its SHA-256 checksum as input." }
-            $expectedHash = ((Invoke-RestMethod 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256').Trim() -split '\s+')[0].ToLowerInvariant()
+            $expectedHash = ((Get-Text 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256') -split '\s+')[0].ToLowerInvariant()
           }
           if ($actualHash -ne $expectedHash) { Fail "Checksum mismatch for $zipName. Expected $expectedHash, got $actualHash." }
           Write-Host "SHA-256 verified: $actualHash"

@@ -26,7 +26,7 @@ jobs:
     name: Static checks (C# syntax, resources, presets)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref || github.sha }}
 
@@ -48,7 +48,7 @@ jobs:
     name: Build (Release x64) and test
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref || github.sha }}
 
@@ -60,12 +60,13 @@ jobs:
       - name: Build with code analysis
         shell: pwsh
         run: |
-          msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo `
-            "-flp:logfile=build.log;verbosity=normal" "-flp1:logfile=warnings.log;warningsonly"
+          msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo "-flp:logfile=build.log;verbosity=normal"
           $status = $LASTEXITCODE
 
           # Summary of the compiler and analyzer warnings (they are reported, the build only fails on errors).
-          $warnings = Get-Content warnings.log -ErrorAction SilentlyContinue | Where-Object { $_ -match 'warning (\w+\d+)' } | Sort-Object -Unique
+          $warnings = Get-Content build.log -ErrorAction SilentlyContinue | Where-Object { $_ -match ': warning (\w+\d+)' } | ForEach-Object { ($_ -replace '^\s+', '') -replace '\s+\[[^\]]+\]$', '' } | Sort-Object -Unique
+          Write-Host "--- Warnings ---"
+          $warnings | Write-Host
           $byRule = $warnings | ForEach-Object { if ($_ -match 'warning (\w+\d+)') { $Matches[1] } } | Group-Object | Sort-Object Count -Descending
           "## Build warnings: $($warnings.Count)" | Out-File $env:GITHUB_STEP_SUMMARY -Append
           "| Rule | Count |" | Out-File $env:GITHUB_STEP_SUMMARY -Append

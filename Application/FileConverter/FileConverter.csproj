@@ -401,7 +401,7 @@
       <Version>1.3.2</Version>
     </PackageReference>
     <PackageReference Include="Magick.NET-Q16-AnyCPU">
-      <Version>14.10.2</Version>
+      <Version>14.14.0</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection">
       <Version>10.0.3</Version>
@@ -431,9 +431,10 @@
 copy /Y "$(SolutionDir)Middleware\gs\gsdll64.dll" "$(TargetDir)gsdll64.dll"
 copy /Y "$(SolutionDir)Middleware\gs\gswin64c.exe" "$(TargetDir)gswin64c.exe"
 copy /Y "$(ProjectDir)Settings.default.xml" "$(TargetDir)Settings.default.xml"
-REM Move the satellite (translation) assemblies to the Languages folder (the application finds them thanks to the probing path declared in App.config).
+REM Copy the satellite (translation) assemblies to the Languages folder: the installer installs this folder (its files are taken from the
+REM culture folders of the output directory) and the application finds them thanks to the probing path declared in App.config.
 REM robocopy returns 0-7 on success and 8+ on failure.
-robocopy "$(TargetDir)." "$(TargetDir)Languages" "$(TargetName).resources.dll" /MOVE /S /XD "$(TargetDir)Languages" /IS /IT /NFL /NDL /NJH /NJS /NC /NS /NP
+robocopy "$(TargetDir)." "$(TargetDir)Languages" "$(TargetName).resources.dll" /S /XD "$(TargetDir)Languages" /IS /IT /NFL /NDL /NJH /NJS /NC /NS /NP
 if %25errorlevel%25 GEQ 8 exit %25errorlevel%25
 exit 0</PostBuildEvent>
   </PropertyGroup>

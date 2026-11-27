@@ -23,7 +23,7 @@
 - Fixes: NVIDIA hardware acceleration failed with the rotation and scale presets.
 - Fixes: Word, Excel and PowerPoint conversions broken in 2.2 (missing files in the installer, github issues #778, #799, PR #779).
 - Fixes: Office applications could stay open in the background after a conversion, or wait forever on a dialog.
-- Fixes: Translations were not loaded (empty language files in the installer, github PR #787).
+- Fixes: Translations were not loaded (missing probing path for the Languages folder, github PR #787).
 - Fixes: Urdu translation was never loaded.
 - Fixes: PDF to image conversions crashed with "rangecheck in setscreen" (github issue #790, PR #806).
 - Fixes: Multi-page Tiff conversions only kept the first page (github PR #812).
@@ -38,7 +38,7 @@
 - Fixes: Settings file could be corrupted if the application was closed while saving.
 - Fixes: Gimp (xcf) files could not be selected in the preset input types.
 - Fixes: Italian and Simplified/Traditional Chinese translation updates (thanks to speedlorenzo12, sr093906 and info2511) (github PR #712, #698, #763).
-- Tech: Update ffmpeg to v9.0.1.
+- Tech: Update ffmpeg to v9.0.1 and Magick.NET to v14.14 (fixes known ImageMagick vulnerabilities).
 - Tech: Continuous integration on GitHub Actions: Windows build of the application and the installer, code analysis, static checks (Tools/CodeCheck), ffmpeg smoke tests and unit tests.
 
 ## Version 2.2
