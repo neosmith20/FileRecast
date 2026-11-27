@@ -49,7 +49,7 @@ Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/wor
 
 ### Releases
 
-Push a tag named after the application version (for example `v2.3`, matching `AssemblyVersion` in `Application/FileConverter/Properties/AssemblyInfo.cs`). The [release workflow](.github/workflows/release.yml) builds and tests everything, publishes a GitHub release with the installer and the change log of this version, then updates `version.xml` on the default branch: installed copies of File Converter check this file once a day and offer the update.
+On GitHub, open **Releases > Draft a new release**, type a new tag named after the application version (for example `v2.3`, matching `AssemblyVersion` in `Application/FileConverter/Properties/AssemblyInfo.cs`) created on `main`, and click **Publish release** (pushing the tag with git works too). The [release workflow](.github/workflows/release.yml) builds and tests everything, attaches the installer and the change log of this version to the release (after a few minutes), then updates `version.xml` on the default branch: installed copies of File Converter check this file once a day and offer the update.
 
 ### Code signing
 
