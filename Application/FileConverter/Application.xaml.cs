@@ -268,23 +268,25 @@ namespace FileConverter
                                 Debug.LogError(errorCode: 0x0F, $"Failed to execute post install initialization.");
                             }
 
+                            // Windows 11 context menu (the installer runs this step as the user, the package is registered per user).
+                            Helpers.RegisterExplorerPackage(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location));
+
                             Application.AskForShutdown();
                             return;
 
                         case "register-shell-extension":
                             {
-                                if (index >= args.Length - 1)
+                                // Since version 2.4 the explorer extension is native (FileConverterShell.dll) and registered by the installer.
+                                // This step removes the former .NET extension, that older installers did not remove during upgrades.
+                                // The optional path argument is accepted for compatibility with older installers.
+                                if (index < args.Length - 1 && !args[index + 1].StartsWith("--"))
                                 {
-                                    Debug.LogError(errorCode: 0x0B, $"Invalid format.");
-                                    break;
+                                    index++;
                                 }
 
-                                string shellExtensionPath = args[index + 1];
-                                index++;
-
-                                if (!Helpers.RegisterShellExtension(shellExtensionPath))
+                                if (!Helpers.CleanupLegacyShellExtension())
                                 {
-                                    Debug.LogError(errorCode: 0x0C, $"Failed to register shell extension {shellExtensionPath}.");
+                                    Debug.Log("Failed to remove the former shell extension.");
                                 }
 
                                 Application.AskForShutdown();
@@ -293,20 +295,26 @@ namespace FileConverter
 
                         case "unregister-shell-extension":
                             {
-                                if (index >= args.Length - 1)
+                                if (index < args.Length - 1 && !args[index + 1].StartsWith("--"))
                                 {
-                                    Debug.LogError(errorCode: 0x0D, $"Invalid format.");
-                                    break;
+                                    index++;
                                 }
 
-                                string shellExtensionPath = args[index + 1];
-                                index++;
-
-                                if (!Helpers.UnregisterExtension(shellExtensionPath))
+                                Helpers.CleanupLegacyShellExtension();
+                                if (!Helpers.UnregisterExplorerPackage())
                                 {
-                                    Debug.LogError(errorCode: 0x0E, $"Failed to unregister shell extension {shellExtensionPath}.");
+                                    Debug.Log("Failed to remove the Windows 11 context menu package.");
                                 }
 
+                                Application.AskForShutdown();
+                                return;
+                            }
+
+                        case "register-explorer-package":
+                            {
+                                // Run as the user after the installation (the package is registered per user).
+                                string installationDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                                Helpers.RegisterExplorerPackage(installationDirectory);
                                 Application.AskForShutdown();
                                 return;
                             }
@@ -348,8 +356,19 @@ namespace FileConverter
                                 {
                                     while (!reader.EndOfStream)
                                     {
-                                        filePaths.Add(reader.ReadLine());
+                                        string line = reader.ReadLine();
+                                        if (!string.IsNullOrWhiteSpace(line))
+                                        {
+                                            filePaths.Add(line);
+                                        }
                                     }
+                                }
+
+                                // The explorer extension writes the list in the temp folder when the command line is too long: it is not needed anymore.
+                                if (Path.GetFileName(fileListPath).StartsWith("file-converter-input-list", StringComparison.OrdinalIgnoreCase) &&
+                                    string.Equals(Path.GetFullPath(Path.GetDirectoryName(fileListPath)).TrimEnd('\\'), Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                                {
+                                    PathHelpers.TryDeleteFile(fileListPath);
                                 }
                             }
                             catch (Exception exception)

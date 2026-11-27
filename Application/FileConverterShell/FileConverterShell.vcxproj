@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Native explorer context menu of File Converter (classic menu + Windows 11 menu). No .NET runtime, no C++ runtime dependency. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}</ProjectGuid>
+    <RootNamespace>FileConverterShell</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Release'">false</UseDebugLibraries>
+    <WholeProgramOptimization Condition="'$(Configuration)' == 'Release'">true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>FileConverterShell</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <ConformanceMode>true</ConformanceMode>
+      <SDLCheck>true</SDLCheck>
+      <ControlFlowGuard>Guard</ControlFlowGuard>
+      <PreprocessorDefinitions>UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;NOMINMAX;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Static C runtime: nothing to install besides the dll. -->
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Release'">MultiThreaded</RuntimeLibrary>
+      <Optimization Condition="'$(Configuration)' == 'Release'">MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <ModuleDefinitionFile>FileConverterShell.def</ModuleDefinitionFile>
+      <AdditionalDependencies>xmllite.lib;shlwapi.lib;shell32.lib;ole32.lib;uuid.lib;advapi32.lib;gdi32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <!-- Compatible with hardware-enforced stack protection (shadow stacks), see github issue #783. -->
+      <CETCompat>true</CETCompat>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences Condition="'$(Configuration)' == 'Release'">true</OptimizeReferences>
+      <EnableCOMDATFolding Condition="'$(Configuration)' == 'Release'">true</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Common.cpp" />
+    <ClCompile Include="src\ContextMenu.cpp" />
+    <ClCompile Include="src\Dll.cpp" />
+    <ClCompile Include="src\ExplorerCommand.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\Common.h" />
+    <ClInclude Include="src\ContextMenu.h" />
+    <ClInclude Include="src\resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="FileConverterShell.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="FileConverterShell.def" />
+    <None Include="Package\AppxManifest.xml" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+
+  <!--
+    Windows 11 sparse package (Package/AppxManifest.xml) packed next to the dll as FileConverterShell.msix.
+    PackagePublisher: subject of the code signing certificate for signed builds; the default publisher contains the
+    "unsigned package" OID, which lets Windows 11 register the package without signature.
+  -->
+  <PropertyGroup>
+    <PackagePublisher Condition="'$(PackagePublisher)' == ''">CN=File Converter, O=neosmith20, OID.2.25.311729368913984317654407730594956997722=1</PackagePublisher>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">2.4.0.0</PackageVersion>
+    <PackageLayoutDir>$(IntDir)PackageLayout\</PackageLayoutDir>
+    <MakeAppxPath Condition="'$(MakeAppxPath)' == ''">$(WindowsSdkVerBinPath)x64\makeappx.exe</MakeAppxPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageAsset Include="Package\Assets\*.png" />
+  </ItemGroup>
+  <Target Name="PackSparsePackage" AfterTargets="Build" Inputs="Package\AppxManifest.xml;@(PackageAsset);$(MSBuildProjectFullPath)" Outputs="$(OutDir)FileConverterShell.msix">
+    <PropertyGroup>
+      <ManifestContent>$([System.IO.File]::ReadAllText('$(ProjectDir)Package\AppxManifest.xml').Replace('__PACKAGE_PUBLISHER__', '$(PackagePublisher)').Replace('__PACKAGE_VERSION__', '$(PackageVersion)'))</ManifestContent>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PackageLayoutDir)" />
+    <MakeDir Directories="$(PackageLayoutDir)Assets" />
+    <Copy SourceFiles="@(PackageAsset)" DestinationFolder="$(PackageLayoutDir)Assets" />
+    <!-- The manifest contains no ';' (WriteLinesToFile would split the lines there). -->
+    <WriteLinesToFile File="$(PackageLayoutDir)AppxManifest.xml" Lines="$(ManifestContent)" Overwrite="true" Encoding="utf-8" />
+    <Error Condition="!Exists('$(MakeAppxPath)')" Text="MakeAppx not found ($(MakeAppxPath)): install the Windows SDK." />
+    <Exec Command="&quot;$(MakeAppxPath)&quot; pack /o /nv /d &quot;$(PackageLayoutDir.TrimEnd('\'))&quot; /p &quot;$(OutDir)FileConverterShell.msix&quot;" />
+  </Target>
+</Project>

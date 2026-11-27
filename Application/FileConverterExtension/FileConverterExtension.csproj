@@ -58,7 +58,6 @@
     <Reference Include="System.Xml.Serialization" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="FileConverterExtension.cs" />
     <Compile Include="ConversionPresetReference.cs" />
     <Compile Include="PathHelpers.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
@@ -87,11 +86,6 @@
     <Content Include="Resources\FolderIcon.ico" />
     <Content Include="Resources\PresetIcon.ico" />
     <Content Include="Resources\SettingsIcon.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="SharpShell">
-      <Version>2.7.2</Version>
-    </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.

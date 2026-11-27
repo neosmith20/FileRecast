@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileConverterExtension", "A
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileConverter", "Application\FileConverter\FileConverter.csproj", "{D27A76D2-43E4-43CC-9DA3-334B0B46F4E5}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileConverterShell", "Application\FileConverterShell\FileConverterShell.vcxproj", "{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}"
+EndProject
 Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "Installer", "Installer\Installer.wixproj", "{F14673DF-DF38-44B4-AB1D-99A59182C24C}"
 EndProject
 Global
@@ -23,6 +25,10 @@ Global
 		{D27A76D2-43E4-43CC-9DA3-334B0B46F4E5}.Debug|x64.Build.0 = Debug|x64
 		{D27A76D2-43E4-43CC-9DA3-334B0B46F4E5}.Release|x64.ActiveCfg = Release|x64
 		{D27A76D2-43E4-43CC-9DA3-334B0B46F4E5}.Release|x64.Build.0 = Release|x64
+		{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}.Debug|x64.ActiveCfg = Debug|x64
+		{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}.Debug|x64.Build.0 = Debug|x64
+		{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}.Release|x64.ActiveCfg = Release|x64
+		{6A1C2D3E-8B4F-4C5A-9E7D-1F2A3B4C5D6E}.Release|x64.Build.0 = Release|x64
 		{F14673DF-DF38-44B4-AB1D-99A59182C24C}.Debug|x64.ActiveCfg = Debug|x64
 		{F14673DF-DF38-44B4-AB1D-99A59182C24C}.Debug|x64.Build.0 = Debug|x64
 		{F14673DF-DF38-44B4-AB1D-99A59182C24C}.Release|x64.ActiveCfg = Release|x64

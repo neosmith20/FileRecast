@@ -51,6 +51,7 @@ jobs:
       # Code signing (Azure Artifact Signing, formerly Trusted Signing) switches on when its credentials are configured,
       # see "Code signing" in README.md. Without them, unsigned binaries and installer are produced.
       SIGNING_ENABLED: ${{ secrets.AZURE_CLIENT_ID != '' && vars.SIGNING_ENDPOINT != '' }}
+      SIGNING_PUBLISHER: ${{ vars.SIGNING_PUBLISHER }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -64,7 +65,10 @@ jobs:
       - name: Build with code analysis
         shell: pwsh
         run: |
-          msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo "-flp:logfile=build.log;verbosity=normal"
+          # When the installer is signed, the Windows 11 context menu package must declare the certificate subject as its publisher.
+          $packageArgs = @()
+          if ($env:SIGNING_ENABLED -eq 'true' -and $env:SIGNING_PUBLISHER) { $packageArgs += "-p:PackagePublisher=$env:SIGNING_PUBLISHER" }
+          msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -p:FileConverterCodeAnalysis=true -v:minimal -nologo "-flp:logfile=build.log;verbosity=normal" @packageArgs
           $status = $LASTEXITCODE
 
           # Summary of the compiler and analyzer warnings (they are reported, the build only fails on errors).
@@ -88,7 +92,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path to-sign -Force | Out-Null
-          Copy-Item 'Application/FileConverter/bin/x64/Release/FileConverter.exe', 'Application/FileConverter/bin/x64/Release/FileConverterExtension.dll' to-sign
+          $files = @(
+            'Application/FileConverter/bin/x64/Release/FileConverter.exe',
+            'Application/FileConverter/bin/x64/Release/FileConverterExtension.dll',
+            'Application/FileConverterShell/bin/x64/Release/FileConverterShell.dll'
+          )
+          # The package can only be signed when its publisher is the certificate subject (variable SIGNING_PUBLISHER).
+          if ($env:SIGNING_PUBLISHER) { $files += 'Application/FileConverterShell/bin/x64/Release/FileConverterShell.msix' }
+          $files | ForEach-Object { Copy-Item $_ to-sign }
+          $files | ForEach-Object { (Resolve-Path $_).Path } | Set-Content to-sign.list
 
       - name: Sign the binaries
         if: env.SIGNING_ENABLED == 'true'
@@ -101,7 +113,7 @@ jobs:
           trusted-signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
           files-folder: ${{ github.workspace }}\to-sign
-          files-folder-filter: exe,dll
+          files-folder-filter: exe,dll,msix
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -112,8 +124,9 @@ jobs:
         run: |
           # Put the signed files in the output and intermediate folders (so MSBuild does not copy the unsigned ones back),
           # then package them without rebuilding the referenced projects.
-          foreach ($file in Get-ChildItem to-sign) {
-            Copy-Item $file.FullName "Application/FileConverter/bin/x64/Release/$($file.Name)" -Force
+          foreach ($target in Get-Content to-sign.list) {
+            $file = Get-Item (Join-Path to-sign (Split-Path $target -Leaf))
+            Copy-Item $file.FullName $target -Force
             Get-ChildItem Application -Recurse -Filter $file.Name | Where-Object { $_.FullName -match '\\obj\\' } | ForEach-Object { Copy-Item $file.FullName $_.FullName -Force }
           }
           New-Item -ItemType Directory -Path msi-to-sign -Force | Out-Null
@@ -169,6 +182,26 @@ jobs:
           if (-not $msi) { Fail 'The installer (msi) was not generated.' } else { Write-Host "Installer: $($msi.Name) ($([math]::Round($msi.Length / 1MB, 1)) MB)" }
 
           if ($failed) { exit 1 }
+
+      - name: Explorer extension tests (classic and Windows 11 menus)
+        shell: pwsh
+        run: |
+          msbuild Application/FileConverterShell/FileConverterShellTests.vcxproj -p:Configuration=Release -p:Platform=x64 -v:minimal -nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-ChildItem Application/FileConverterShell/tests/bin -Recurse -Filter FileConverterShellTests.exe | Select-Object -First 1
+          & $exe.FullName (Resolve-Path Application/FileConverter/Settings.default.xml).Path | Tee-Object -Variable output
+          $status = $LASTEXITCODE
+          $output | Select-String -Pattern '^FAIL\s+(.*)$' | ForEach-Object { Write-Host "::error title=Explorer extension test::$($_.Matches[0].Groups[1].Value)" }
+
+          # The extension must not depend on .NET or on a runtime that is not part of Windows.
+          $dumpbin = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter dumpbin.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1
+          if ($dumpbin) {
+            $imports = & $dumpbin.FullName /nologo /dependents Application/FileConverterShell/bin/x64/Release/FileConverterShell.dll | Where-Object { $_ -match '^\s+\S+\.dll\s*$' } | ForEach-Object { $_.Trim() }
+            Write-Host "FileConverterShell.dll imports: $($imports -join ', ')"
+            $imports | Where-Object { $_ -match '^(mscoree|vcruntime|msvcp|ucrtbase)' } | ForEach-Object { Write-Host "::error title=Explorer extension::FileConverterShell.dll depends on $_"; $status = 1 }
+          }
+          if (-not (Test-Path Application/FileConverterShell/bin/x64/Release/FileConverterShell.msix)) { Write-Host '::error title=Explorer extension::FileConverterShell.msix was not generated.'; $status = 1 }
+          exit $status
 
       - name: ffmpeg smoke tests
         shell: pwsh

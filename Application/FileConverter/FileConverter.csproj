@@ -418,9 +418,6 @@
     <PackageReference Include="NetOffice.Word">
       <Version>1.7.4.11</Version>
     </PackageReference>
-    <PackageReference Include="SharpShell">
-      <Version>2.7.2</Version>
-    </PackageReference>
     <PackageReference Include="WpfAnimatedGif">
       <Version>2.0.2</Version>
     </PackageReference>

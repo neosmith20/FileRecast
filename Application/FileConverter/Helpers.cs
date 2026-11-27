@@ -12,7 +12,6 @@ namespace FileConverter
     using FileConverter.ConversionJobs;
     using FileConverter.Services;
 
-    using SharpShell.Helpers;
 
     using Microsoft.Win32;
     using CommunityToolkit.Mvvm.DependencyInjection;
@@ -149,153 +148,204 @@ namespace FileConverter
             return InputCategoryNames.Misc;
         }
 
-        public static bool RegisterShellExtension(string shellExtensionPath)
+        /// <summary>
+        /// Name of the sparse package that gives File Converter its Windows 11 context menu (see Application/FileConverterShell/Package).
+        /// </summary>
+        public const string ExplorerPackageName = "FileConverter.ContextMenu";
+
+        /// <summary>
+        /// CLSID of the former .NET (SharpShell) explorer extension, replaced by the native FileConverterShell.dll in version 2.4.
+        /// </summary>
+        private const string LegacyShellExtensionClsid = "{AF9B72B5-F4E4-44B0-A3D9-B55B748EFE90}";
+
+        /// <summary>
+        /// Removes the registration of the former .NET explorer extension (registered with RegAsm by File Converter 2.3 and older).
+        /// The previous installers did not remove it during upgrades, so the new installer cleans it.
+        /// </summary>
+        /// <returns>True if nothing is left.</returns>
+        public static bool CleanupLegacyShellExtension()
         {
             if (!Application.IsInAdmininstratorPrivileges)
             {
-                Diagnostics.Debug.LogError("File Converter needs administrator privileges to register the shell extension.");
+                // No message box: this runs during the installation.
+                Diagnostics.Debug.Log("File Converter needs administrator privileges to remove the former shell extension.");
                 return false;
             }
 
-            if (!File.Exists(shellExtensionPath))
+            bool success = true;
+            using (RegistryKey classes = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64).OpenSubKey(@"Software\Classes", true))
             {
-                Diagnostics.Debug.LogError($"Shell extension {shellExtensionPath} does not exists.");
-                return false;
-            }
-
-            Diagnostics.Debug.Log($"Install and register shell extension: {shellExtensionPath}.");
-
-            var regasm = new RegAsm();
-            var success = regasm.Register64(shellExtensionPath, true);
-            if (success)
-            {
-                Diagnostics.Debug.Log($"{shellExtensionPath} installed and registered.");
-                Diagnostics.Debug.Log(regasm.StandardOutput);
-                return true;
-            }
-            else
-            {
-                Diagnostics.Debug.LogError(errorCode: 0x05, $"{shellExtensionPath} failed to register.");
-                Diagnostics.Debug.LogError(regasm.StandardError);
-                return false;
-            }
-        }
-
-        public static bool UnregisterExtension(string shellExtensionPath)
-        {
-            if (!Application.IsInAdmininstratorPrivileges)
-            {
-                Diagnostics.Debug.LogError("File Converter needs administrator privileges to unregister the shell extension.");
-                return false;
-            }
-
-            if (!File.Exists(shellExtensionPath))
-            {
-                Diagnostics.Debug.LogError($"Shell extension {shellExtensionPath} does not exists.");
-                return false;
-            }
-
-            Diagnostics.Debug.Log($"Unregister and uninstall shell extension: {shellExtensionPath}.");
-
-            var regasm = new RegAsm();
-            var success = regasm.Unregister64(shellExtensionPath);
-            if (success)
-            {
-                Diagnostics.Debug.Log($"{shellExtensionPath} uninstalled.");
-                Diagnostics.Debug.Log(regasm.StandardOutput);
-                return true;
-            }
-            else
-            {
-                Diagnostics.Debug.LogError(errorCode: 0x05, $"{shellExtensionPath} failed to uninstall.");
-                Diagnostics.Debug.LogError(regasm.StandardError);
-                return false;
-            }
-        }
-
-        public static IEnumerable<CultureInfo> GetSupportedCultures()
-        {
-            // Get all cultures.
-            CultureInfo[] cultures = CultureInfo.GetCultures(CultureTypes.AllCultures);
-
-            // Find the location where application installed.
-            string exeLocation = Path.GetDirectoryName(Uri.UnescapeDataString(new UriBuilder(Assembly.GetExecutingAssembly().CodeBase).Path));
-
-            // Return all culture for which satellite folder found with culture code.
-            foreach (CultureInfo cultureInfo in cultures)
-            {
-                if (!string.IsNullOrEmpty(cultureInfo.Name) && Directory.Exists(Path.Combine(exeLocation, "Languages", cultureInfo.Name)))
+                if (classes == null)
                 {
-                    yield return cultureInfo;
+                    return true;
+                }
+
+                // Context menu handlers pointing to the former extension (whatever their name).
+                using (RegistryKey handlers = classes.OpenSubKey(@"*\shellex\ContextMenuHandlers", true))
+                {
+                    if (handlers != null)
+                    {
+                        foreach (string handlerName in handlers.GetSubKeyNames())
+                        {
+                            string clsid;
+                            using (RegistryKey handler = handlers.OpenSubKey(handlerName))
+                            {
+                                clsid = handler?.GetValue(string.Empty) as string;
+                            }
+
+                            if (string.Equals(clsid, LegacyShellExtensionClsid, StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(handlerName, LegacyShellExtensionClsid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                success &= Helpers.TryDeleteRegistryTree(handlers, handlerName);
+                            }
+                        }
+                    }
+                }
+
+                // COM registration and ProgId written by RegAsm.
+                using (RegistryKey clsidRoot = classes.OpenSubKey("CLSID", true))
+                {
+                    if (clsidRoot?.OpenSubKey(LegacyShellExtensionClsid) != null)
+                    {
+                        success &= Helpers.TryDeleteRegistryTree(clsidRoot, LegacyShellExtensionClsid);
+                    }
+                }
+
+                if (classes.OpenSubKey("FileConverterExtension.FileConverterExtension") != null)
+                {
+                    success &= Helpers.TryDeleteRegistryTree(classes, "FileConverterExtension.FileConverterExtension");
                 }
             }
-        }
 
-        public static bool IsOutputTypeCompatibleWithCategory(OutputType outputType, string category)
-        {
-            if (category == InputCategoryNames.Misc)
+            using (RegistryKey approved = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64).OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved", true))
             {
-                // Misc category contains unsorted input extensions, so we consider that they are compatible to be tolerant.
-                return true;
+                if (approved?.GetValue(LegacyShellExtensionClsid) != null)
+                {
+                    approved.DeleteValue(LegacyShellExtensionClsid, false);
+                }
             }
 
-            switch (outputType)
-            {
-                case OutputType.Aac:
-                case OutputType.Alac:
-                case OutputType.Flac:
-                case OutputType.Mp3:
-                case OutputType.Ogg:
-                case OutputType.Wav:
-                    return category == InputCategoryNames.Audio || category == InputCategoryNames.Video;
-
-                case OutputType.Avi:
-                case OutputType.Mkv:
-                case OutputType.Mp4:
-                case OutputType.Ogv:
-                case OutputType.Webm:
-                case OutputType.AnimatedWebp:
-                    return category == InputCategoryNames.Video || category == InputCategoryNames.AnimatedImage;
-
-                case OutputType.Avif:
-                case OutputType.Bmp:
-                case OutputType.Ico:
-                case OutputType.Jpg:
-                case OutputType.Png:
-                case OutputType.Tiff:
-                case OutputType.Webp:
-                    return category == InputCategoryNames.Image || category == InputCategoryNames.Document || category == InputCategoryNames.AnimatedImage;
-
-                case OutputType.Gif:
-                    return category == InputCategoryNames.Image || category == InputCategoryNames.Video || category == InputCategoryNames.AnimatedImage;
-
-                case OutputType.Pdf:
-                    return category == InputCategoryNames.Image || category == InputCategoryNames.Document;
-
-                case OutputType.Docx:
-                    return category == InputCategoryNames.Document;
-
-                default:
-                    return false;
-            }
+            Diagnostics.Debug.Log(success ? "Former shell extension registration removed." : "The former shell extension registration could not be completely removed.");
+            return success;
         }
 
         /// <summary>
-        /// Checks whether a specific input extension can be converted to the given output type.
-        /// This is stricter than <see cref="IsOutputTypeCompatibleWithCategory"/> for output types that only support a part of a category.
+        /// Registers the sparse package that adds File Converter to the Windows 11 context menu, for the current user.
+        /// Without code signing, the package is registered as an unsigned package (supported by Windows 11).
         /// </summary>
-        /// <param name="outputType">The output type.</param>
-        /// <param name="extension">The input extension (lowercase, without dot).</param>
-        /// <returns>True if the extension can be converted.</returns>
-        public static bool IsOutputTypeCompatibleWithExtension(OutputType outputType, string extension)
+        /// <param name="installationDirectory">The directory that contains FileConverter.exe and FileConverterShell.msix.</param>
+        /// <returns>True on success, false if the package could not be registered (the classic context menu still works).</returns>
+        public static bool RegisterExplorerPackage(string installationDirectory)
         {
-            if (outputType == OutputType.Docx)
+            if (!Helpers.IsWindows11OrNewer())
             {
-                // Only Word is able to produce docx documents.
-                return Helpers.GetOfficeApplicationCompatibleWithExtension(extension) == ConversionJob_Office.ApplicationName.Word;
+                Diagnostics.Debug.Log("Windows 11 context menu package not registered: requires Windows 11.");
+                return true;
             }
 
-            return Helpers.IsOutputTypeCompatibleWithCategory(outputType, Helpers.GetExtensionCategory(extension));
+            string packagePath = Path.Combine(installationDirectory, "FileConverterShell.msix");
+            if (!File.Exists(packagePath))
+            {
+                Diagnostics.Debug.Log($"Windows 11 context menu package not found: {packagePath}.");
+                return false;
+            }
+
+            // A signed package (release built with code signing) is registered normally, otherwise as an unsigned package.
+            string package = Helpers.EscapePowerShellString(packagePath);
+            string externalLocation = Helpers.EscapePowerShellString(installationDirectory.TrimEnd('\\'));
+            string script = $"$ErrorActionPreference = 'Stop'; " +
+                            $"Get-AppxPackage -Name '{ExplorerPackageName}' | Remove-AppxPackage; " +
+                            $"if ((Get-AuthenticodeSignature -LiteralPath '{package}').Status -eq 'Valid') {{ Add-AppxPackage -Path '{package}' -ExternalLocation '{externalLocation}' }} " +
+                            $"else {{ Add-AppxPackage -Path '{package}' -ExternalLocation '{externalLocation}' -AllowUnsigned }}";
+            return Helpers.RunPowerShell(script, "register the Windows 11 context menu package");
+        }
+
+        /// <summary>
+        /// Removes the Windows 11 context menu package for all the users (requires administrator privileges).
+        /// </summary>
+        /// <returns>True on success.</returns>
+        public static bool UnregisterExplorerPackage()
+        {
+            if (!Helpers.IsWindows11OrNewer())
+            {
+                return true;
+            }
+
+            string script = $"$ErrorActionPreference = 'Stop'; Get-AppxPackage -AllUsers -Name '{ExplorerPackageName}' | Remove-AppxPackage -AllUsers";
+            return Helpers.RunPowerShell(script, "remove the Windows 11 context menu package");
+        }
+
+        private static bool TryDeleteRegistryTree(RegistryKey parent, string subKeyName)
+        {
+            try
+            {
+                parent.DeleteSubKeyTree(subKeyName, false);
+                Diagnostics.Debug.Log($"Registry key removed: {parent.Name}\\{subKeyName}.");
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Diagnostics.Debug.Log($"Can't remove registry key {parent.Name}\\{subKeyName}: {exception.Message}");
+                return false;
+            }
+        }
+
+        private static bool IsWindows11OrNewer()
+        {
+            // Environment.OSVersion is not reliable without an application manifest declaring Windows 10 support.
+            using (RegistryKey currentVersion = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+            {
+                string build = currentVersion?.GetValue("CurrentBuildNumber") as string;
+                return int.TryParse(build, out int buildNumber) && buildNumber >= 22000;
+            }
+        }
+
+        private static string EscapePowerShellString(string value)
+        {
+            return value.Replace("'", "''");
+        }
+
+        private static bool RunPowerShell(string script, string description)
+        {
+            string powerShellPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
+            System.Diagnostics.ProcessStartInfo startInfo = new System.Diagnostics.ProcessStartInfo(powerShellPath)
+            {
+                Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\"") + "\"",
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+
+            try
+            {
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo))
+                {
+                    System.Threading.Tasks.Task<string> output = process.StandardOutput.ReadToEndAsync();
+                    System.Threading.Tasks.Task<string> error = process.StandardError.ReadToEndAsync();
+                    if (!process.WaitForExit(120000))
+                    {
+                        process.Kill();
+                        Diagnostics.Debug.Log($"Timeout while trying to {description}.");
+                        return false;
+                    }
+
+                    process.WaitForExit();
+                    if (process.ExitCode != 0)
+                    {
+                        Diagnostics.Debug.Log($"Failed to {description}: {error.Result.Trim()} {output.Result.Trim()}");
+                        return false;
+                    }
+
+                    Diagnostics.Debug.Log($"Succeeded to {description}.");
+                    return true;
+                }
+            }
+            catch (Exception exception)
+            {
+                Diagnostics.Debug.Log($"Failed to {description}: {exception.Message}");
+                return false;
+            }
         }
 
         public static Thread InstantiateThread(string name, ThreadStart threadStart)

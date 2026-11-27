@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 2.4
+
+- New: Windows 11 context menu: "File Converter" now appears in the new compact menu, not only under "Show more options".
+- Fix: The explorer extension is now native code: it no longer loads the .NET runtime into every program that opens a file dialog, which caused crashes and slowdowns in other applications (github issue #783).
+- Fix: Very large selections (thousands of files) are passed through a temporary list file that is deleted after use.
+- Tech: Remove the SharpShell dependency. Upgrading from an older version removes the former extension registration.
+
 ## Version 2.3
 
 - New: H.265 (HEVC) and AV1 video codecs for Mp4 and Mkv outputs (new "Codec" setting, and a new "To Mp4 (H.265)" preset).
