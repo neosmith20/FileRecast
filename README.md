@@ -1,128 +1,110 @@
 # File Converter
 
-## Description
+[![Build](https://github.com/neosmith20/FileConverter/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/neosmith20/FileConverter/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/neosmith20/FileConverter?label=release)](https://github.com/neosmith20/FileConverter/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE.md)
 
-**File Converter** is a very simple tool which allows you to convert and compress one or several file(s) using the context menu of windows explorer.
+Convert and compress files from the Windows Explorer context menu: select one or more files, right-click, pick a preset, done.
 
-![File Converter Usage](Resources/FileConverterUsage.gif)
+![File Converter usage](Resources/FileConverterUsage.gif)
 
-You can download it here: [file-converter.io](https://file-converter.io/?from=readme.md).
+## Features
 
-You can find more information about what's in File converter and how to use it on the [wiki](https://github.com/Tichau/FileConverter/wiki).
+- **Video**: Mp4, Mkv, Webm, Ogv, Avi, animated Gif and Webp, with H.264, H.265 (HEVC) and AV1 codecs.
+- **GPU encoding**: NVIDIA (NVENC), AMD (AMF) and Intel (Quick Sync), with an automatic mode that picks the GPU that works and falls back to the CPU.
+- **Audio**: Mp3, Aac, Ogg, Flac, Alac, Wav, plus audio CD and DVD extraction.
+- **Images**: Png, Jpg, Webp, Avif, Tiff, Bmp, Ico, Pdf, including camera RAW, Photoshop and Heic inputs.
+- **Documents**: Pdf and Docx outputs. Converting Word, Excel and PowerPoint files requires Microsoft Office.
+- **Batch conversion** of whole selections, several files at a time.
+- **Presets you can customize**: quality, scaling, rotation, output folder and file name, and what to do with the original file afterwards.
+- **Light and dark themes**, available in 31 languages.
 
-## Donate
+## Download and install
 
-File Converter is a personal open source project started in 2014. I have put hundreds of hours adding, refining and tuning File Converter with the goal of making the conversion and compression of files an easy task for everyone.
+1. Download `FileConverter-x.y.z-x64-setup.msi` from the [latest release](https://github.com/neosmith20/FileConverter/releases/latest).
+2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
 
-You can help me by [contributing to the project](https://github.com/Tichau/FileConverter/wiki#contribute), by [making a donation](https://www.paypal.com/donate/?cmd=_donations&business=3BDWQTYTTA3D8&item_name=File+Converter+Donations&currency_code=EUR&Z3JncnB0=) or just by [saying thanks](https://saythanks.io/to/Tichau) :).
+**Requirements**: Windows 10 or 11 (64-bit) and .NET Framework 4.8, which is included in current versions of Windows.
 
-## Troubleshooting
+File Converter checks for new versions when it starts and offers to download them. You can turn this off in the settings.
 
-If you encounter any problem with File Converter, you can:
+## How to use
 
-* See the already known problems in the [troubleshooting section of the documentation](https://github.com/Tichau/FileConverter/wiki/Troubleshooting).
-* Or report an issue on the [bug tracker](https://github.com/neosmith20/FileConverter/issues).
+1. Select one or more files in Windows Explorer and right-click them.
+2. Open **File Converter** and choose a preset, for example **To Mp4** or **To Jpg**.
 
-## Setup development environment
+On Windows 11, File Converter appears directly in the compact menu, and also under **Show more options**.
 
-### Requirements
+By default, each converted file is saved next to its original. A window shows the progress of each file (it can also close by itself when everything is done: see the settings).
 
-For File Converter and its explorer extension:
+To change the presets or the application options, open **File Converter Settings** from the Start menu, or choose **Configure presets...** at the bottom of the File Converter menu.
 
-* Visual Studio 2022
+More help:
 
-For the installer:
+- [Presets, output file names and options](docs/presets.md)
+- [Supported file formats](docs/presets.md#supported-file-formats)
+- [Troubleshooting](docs/troubleshooting.md)
 
-* [Wix 5](http://wixtoolset.org/) (will be installed by nuget)
-  * [Community Visual Studio Extension](https://marketplace.visualstudio.com/items?itemName=FireGiant.FireGiantHeatWaveDev17)
-* [Windows SDK Signing Tools for Desktop Apps](https://developer.microsoft.com/fr-fr/windows/downloads/windows-10-sdk) (only to sign the installer: without the private `Installer/Installer.sign` file, an unsigned installer is built)
+## Reporting a problem
 
-### Continuous integration and checks
+Check [Troubleshooting](docs/troubleshooting.md) first. Otherwise, [open an issue](https://github.com/neosmith20/FileConverter/issues) with:
 
-Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)):
+- your Windows version,
+- your File Converter version (shown in the settings, under **About**),
+- the preset you used and the type of file,
+- the diagnostics log, if you have it (see [Troubleshooting](docs/troubleshooting.md#diagnostics-logs)).
 
-* Windows build (Release x64) of the application, the explorer extension and the installer, with the .NET code analyzers (warnings are listed in the run summary).
-* Static checks of the sources with [Tools/CodeCheck](Tools/CodeCheck/README.md) (C# syntax, project items, resources and translations, default presets, installer). Run them locally with `dotnet run -c Release --project Tools/CodeCheck -- .`
-* ffmpeg smoke tests ([Tools/ffmpeg-smoke-test.ps1](Tools/ffmpeg-smoke-test.ps1)): the bundled ffmpeg must accept the command lines generated by File Converter and know every GPU encoder option it uses.
-* Unit tests of the output file name templates ([Tests/PathHelpers.Tests.ps1](Tests/PathHelpers.Tests.ps1)).
-* The installer is available as an artifact of each run.
+## Contributing
 
-### Releases
+Bug fixes, new presets and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the project, how the automated checks work, and how releases are made. The [change log](CHANGELOG.md) lists what changed in each version.
 
-Set the new version in `Application/FileConverter/Properties/AssemblyInfo.cs`, `Installer/Product.wxs`, `Installer/Installer.wixproj` and add its `## Version x.y.z` section to `CHANGELOG.md`. Then on GitHub open **Actions > Release > Run workflow** (branch `main`). The [release workflow](.github/workflows/release.yml) builds and tests everything, creates the release as a draft, attaches the installer and the change log, publishes it and updates `version.xml` so installed copies propose the update. The repository uses immutable releases: don't publish releases by hand on github.com (a release published without its installer can't receive it afterwards, and its version number can never be used again).
+## Credits
 
-### Code signing
+File Converter was created by **Adrien Allard** ([Tichau](https://github.com/Tichau)) in 2014. This repository continues his work from the [original project](https://github.com/Tichau/FileConverter). Thanks to him and to everyone who contributed to it.
 
-The build signs `FileConverter.exe`, `FileConverterExtension.dll` and the installer with [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) (formerly Trusted Signing) as soon as its credentials are configured in the repository settings (Settings > Secrets and variables > Actions). Without them, unsigned files are produced and Windows SmartScreen warns when installing.
+<details>
+<summary>Translations</summary>
 
-* Secrets: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` (an app registration with the "Artifact Signing Certificate Profile Signer" role on the signing account).
-* Variables: `SIGNING_ENDPOINT` (for example `https://eus.codesigning.azure.net/`), `SIGNING_ACCOUNT` (signing account name), `SIGNING_PROFILE` (certificate profile name).
+- Arabic: Mahmoud0Sultan
+- Brazilian Portuguese: Marhc
+- Catalan: ismaventuras
+- Chinese (Simplified): Snoopy1866
+- Chinese (Traditional): Sedimentary-Rock, NeKoOuO, PeterDaveHello
+- Czech: AidyTheWeird
+- German: nikotschierske
+- Greek: CrisBalGreece
+- Hebrew: AshiVered
+- Hindi: vishveshjain
+- Hungarian: Zyvrec7, stohlferenc
+- Indonesian: itsmefdil
+- Italian: Davide
+- Japanese: oogamiyuta
+- Khmer: im4tta
+- Korean: Alanimdeo
+- Persian: MrHero118, Mehrdad32
+- Polish: Maerek, MrPrince419
+- Portuguese: Khidreal, hugok79
+- Russian: iliamak
+- Serbian: crnobog69
+- Spanish: Chachak
+- Swedish: rkalitta
+- Turkish: MayaC0re
+- Urdu: hamzaharoon1314
+- Vietnamese: vrykolakas166, thaovd
 
-### Updating Ghostscript
+</details>
 
-Ghostscript (used to read PDF files) comes from the official Artifex releases. Write a version (or `latest`) in `Middleware/gs/ghostscript.version` and push it, or run the "Update Ghostscript" workflow: the [update workflow](.github/workflows/update-ghostscript.yml) downloads the installer, verifies its SHA-256 digest and its Artifex signature, extracts and tests `gsdll64.dll` and `gswin64c.exe`, commits them and builds everything.
+### Third-party components
 
-### Updating ffmpeg
-
-ffmpeg comes from the [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) "essentials" builds. `ffmpeg.exe` is bigger than the 100 MB file limit of GitHub, so it is stored compressed in `Middleware/ffmpeg/ffmpeg.zip` and extracted next to `FileConverter.exe` by the build. To update it, write the new version in `Middleware/ffmpeg/ffmpeg.version` and push it (or run the "Update ffmpeg" workflow from the Actions tab): the [update workflow](.github/workflows/update-ffmpeg.yml) downloads it, verifies its SHA-256 checksum, runs the smoke tests, commits it and builds everything.
-
-## Thanks
-
-Thanks to all the contributors of File Converter project.
-
-### Localization
-
-* Thanks to **Khidreal** and **hugok79** for the Portuguese localization.
-* Thanks to **Marhc** for the Brazilian localization.
-* Thanks to **Chachak** for the Spanish localization.
-* Thanks to **Davide** for the Italian localization.
-* Thanks to **nikotschierske** for the German localization.
-* Thanks to **Snoopy1866** for the Simplified Chinese localization.
-* Thanks to **MayaC0re** for the Turkish localization.
-* Thanks to **vishveshjain** for the Hindi localization.
-* Thanks to **Mahmoud0Sultan** for the Arabic localization.
-* Thanks to **Sedimentary-Rock**, **NeKoOuO** and **PeterDaveHello** for the Traditional Chinese localization.
-* Thanks to **CrisBalGreece** for the Greek localization.
-* Thanks to **AshiVered** for the Hebrew localization.
-* Thanks to **MrHero118** and **Mehrdad32** for the Persian localization.
-* Thanks to **crnobog69** for the Serbian localizations.
-* Thanks to **oogamiyuta** for the Japanese localization.
-* Thanks to **AidyTheWeird** for the Czech localization.
-* Thanks to **Alanimdeo** for the Korean localization.
-* Thanks to **vrykolakas166** and **thaovd** for the Vietnamese localization.
-* Thanks to **iliamak** for the Russian localization.
-* Thanks to **itsmefdil** for the Indonesian localization.
-* Thanks to **hamzaharoon1314** for the Urdu localization.
-* Thanks to **Zyvrec7** and **stohlferenc** for the Hungarian localization.
-* Thanks to **Maerek** and **MrPrince419** for the Polish localization.
-* Thanks to **rkalitta** for the Swedish localization.
-* Thanks to **ismaventuras** for the Catalan localization.
-* Thanks to **im4tta** for the Khmer localization.
-
-## Middlewares
-
-File converter uses the following middlewares:
-
-**ffmpeg** (v9.1) as file conversion software.
-Thanks to ffmpeg devs for this awesome open source file conversion tool. [Web site link](https://ffmpeg.org)
-
-**ImageMagick** (Magick.NET v14.17) as image edition and conversion software.
-Thanks to image magick devs for this awesome open source image edition software suite.  [Web site link](http://imagemagick.net)
-And thanks to dlemstra for the C# wrapper of this software. [Github link](https://github.com/ImageMagick/ImageMagick)
-
-**Ghostscript** (10.08) as pdf edition software.
-Thanks to ghostscript devs. [Download link](https://www.ghostscript.com/download/gsdnld.html)
-
-**Ripper** and **yeti.mmedia** for CD Audio extraction.
-Thanks to Idael Cardoso for his work on CD Audio ripper. [Code project link](https://www.codeproject.com/Articles/5458/C-Sharp-Ripper)
-
-**Markdown.XAML** for markdown rendering in the wpf application.
-Thanks to Bevan Arps for his work on Markdown.XAML. [GitHub link](https://github.com/theunrepentantgeek/Markdown.XAML)
-
-**WpfAnimatedGif** for animated gif rendering in the wpf application.
-Thanks to Thomas Levesque for his work on WpfAnimatedGif. [GitHub link](https://github.com/XamlAnimatedGif/WpfAnimatedGif)
+| Component | Used for | Project |
+| --- | --- | --- |
+| FFmpeg 9.1 | Audio and video conversion | [ffmpeg.org](https://ffmpeg.org) (builds from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)) |
+| ImageMagick (Magick.NET 14.17) | Image conversion | [imagemagick.org](https://imagemagick.org), [Magick.NET](https://github.com/dlemstra/Magick.NET) |
+| Ghostscript 10.08 | Reading Pdf files | [ghostscript.com](https://www.ghostscript.com) |
+| C# Ripper and yeti.mmedia | Audio CD extraction | [CodeProject article](https://www.codeproject.com/Articles/5458/C-Sharp-Ripper) by Idael Cardoso |
+| Markdown.XAML | Markdown display in the application | [theunrepentantgeek/Markdown.XAML](https://github.com/theunrepentantgeek/Markdown.XAML) |
+| WpfAnimatedGif | Animated Gif display in the application | [XamlAnimatedGif/WpfAnimatedGif](https://github.com/XamlAnimatedGif/WpfAnimatedGif) |
 
 ## License
 
-File Converter is licensed under the GPL version 3 License.
-For more information check the LICENSE.md file in your installation folder or the [gnu website](https://www.gnu.org/licenses/gpl.html).
+File Converter is free software, released under the [GNU General Public License v3.0](LICENSE.md).
