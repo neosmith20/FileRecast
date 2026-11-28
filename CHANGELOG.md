@@ -10,8 +10,9 @@
 - Fix: Very large selections (thousands of files) are passed through a temporary list file that is deleted after use.
 - Tech: Remove the SharpShell dependency. Upgrading from an older version removes the former extension registration.
 
-## Version 2.3
+## Version 2.3.1
 
+- First release from the neosmith20/FileConverter fork (the v2.3 release was published without its installer, version 2.3.1 replaces it).
 - New: H.265 (HEVC) and AV1 video codecs for Mp4 and Mkv outputs (new "Codec" setting, and a new "To Mp4 (H.265)" preset).
 - New: Intel Quick Sync (QSV) hardware acceleration, and H.265/AV1 hardware encoding with NVIDIA (NVENC), AMD (AMF) and Intel (QSV) GPUs.
 - New: "Automatic" hardware acceleration mode: uses the first GPU encoder that works on the computer, or the CPU if none works.
