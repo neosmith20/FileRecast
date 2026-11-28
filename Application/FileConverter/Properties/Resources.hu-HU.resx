@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Dokumentáció megnyitása</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Adományozás</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Ne felejtsd el jutalmazni a munkámat ha szereted :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>A frissítés a háttérben lesz letöltve, és települ amint kiléptél a File Converterből.</value>
   </data>
@@ -540,9 +534,6 @@ használj nagybetűt a végig nagybetűs nevekhez</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word-nek telepítve kell lennie, hogy átalakíthass Excel dokumentumokat.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Nyisd meg a File Converter Weboldalát</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Hiba az átalakítás inicializása közben.</value>

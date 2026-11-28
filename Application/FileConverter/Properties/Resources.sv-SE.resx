@@ -106,12 +106,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Öppna dokumentation</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Donera</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Glöm inte att belöna mitt arbete om du gillar det :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Uppdateringen laddas ner i bakgrunden och installeras när du stänger File Converter.</value>
   </data>
@@ -489,9 +483,6 @@ det finns en utdatafil.</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word måste vara installerat för att konvertera Word-dokument.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Öppna File Converter webbplats</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Fel vid initiering av konverteringsjobb.</value>

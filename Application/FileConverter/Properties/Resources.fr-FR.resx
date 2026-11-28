@@ -167,12 +167,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Ouvrir la documentation</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Faire un don</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>N'oubliez pas de récompenser mon travail si vous l'apréciez :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>La mise à jour sera téléchargée en tâche de fond et sera installée à la fermeture de File Converter.</value>
     <comment>The update will be downloaded in background, and installed once you exit File Converter.</comment>
@@ -558,9 +552,6 @@ utilisez MAJ pour une version en majuscules</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word doit être installé pour pouvoir convertir les documents Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Ouvrir le site web de File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>L'initialisation du processus de conversion a échoué.</value>

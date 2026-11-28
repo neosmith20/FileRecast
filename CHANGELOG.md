@@ -8,6 +8,7 @@
 - New: Mp4 and Mkv outputs: choose the audio track (or keep all of them) and burn a subtitle track into the picture (github issue #768).
 - Fix: The explorer extension is now native code: it no longer loads the .NET runtime into every program that opens a file dialog, which caused crashes and slowdowns in other applications (github issue #783).
 - Fix: Very large selections (thousands of files) are passed through a temporary list file that is deleted after use.
+- Change: The settings help links, the documentation and the About tab point to this project; the About tab credits Adrien Allard, the original author, instead of showing a donation button.
 - Tech: Remove the SharpShell dependency. Upgrading from an older version removes the former extension registration.
 
 ## Version 2.3.1

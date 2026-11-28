@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Open documentation</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Donate</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Don't forget to reward my work if you like it :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>The update will be downloaded in background, and installed once you exit File Converter.</value>
   </data>
@@ -541,9 +535,6 @@ use maj for uppercase version</value>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word must be installed in order to convert Word documents.</value>
   </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Open File Converter website</value>
-  </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Error during conversion job initialization.</value>
   </data>
@@ -711,5 +702,11 @@ use maj for uppercase version</value>
   </data>
   <data name="SubtitleTrackTooltip" xml:space="preserve">
     <value>Draws a text subtitle track (srt, ass, ...) of the input file on the picture. Picture-based subtitles (DVD, Blu-ray) are not supported.</value>
+  </data>
+  <data name="OriginalAuthorCredit" xml:space="preserve">
+    <value>File Converter was created by Adrien Allard (Tichau). Thanks to him for his work:</value>
+  </data>
+  <data name="OriginalProject" xml:space="preserve">
+    <value>original project</value>
   </data>
 </root>

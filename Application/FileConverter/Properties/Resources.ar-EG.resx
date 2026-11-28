@@ -181,14 +181,6 @@
     <value>فتح الوثائق</value>
     <comment>Open documentation</comment>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>تبرع</value>
-    <comment>Donate</comment>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>لا تنسي مكافأة عملي لو أعجبك</value>
-    <comment>Don't forget to reward my work if you like it :)</comment>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>التحديث سوف يقوم بالتنزيل في الخلفية و سوف يتم تثبيت التحديث عند غلق البرنامج</value>
     <comment>The update will be downloaded in background, and installed once you exit File Converter.</comment>
@@ -683,10 +675,6 @@ use maj for uppercase version</comment>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>لتحويل ملفات Microsoft Word يجب ان يتم تثبيت  Word</value>
     <comment>Microsoft Word must be installed in order to convert Word documents.</comment>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>فتح موقع البرناج</value>
-    <comment>Open File Converter website</comment>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>خطأ اثناء عملية تثبيت التحويل</value>

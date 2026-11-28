@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>खुला दस्तावेज़</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>दान</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>अगर आपको मेरा काम पसंद आया तो इनाम देना न भूलें :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>अपडेट को बैकग्राउंड में डाउनलोड किया जाएगा, और फाइल कन्वर्टर से बाहर निकलने के बाद इंस्टॉल किया जाएगा।</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Word दस्तावेज़ों को कनवर्ट करने के लिए Microsoft Word स्थापित होना चाहिए।</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>फ़ाइल कनवर्टर वेबसाइट खोलें</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>रूपांतरण कार्य प्रारंभ करने के दौरान त्रुटि।</value>

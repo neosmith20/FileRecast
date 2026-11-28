@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Mở tài liệu</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Ủng hộ nhà phát triển</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Đừng quên ủng hộ công sức của tôi nếu bạn thích nó nhé! :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Bản cập nhật sẽ được tải xuống ở chế độ nền và cài đặt sau khi bạn thoát File Converter.</value>
   </data>
@@ -540,9 +534,6 @@ Sử dụng MAJ để viết hoa phiên bản</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Phải cài đặt Microsoft Word để chuyển đổi tài liệu Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Mở trang web File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Lỗi trong quá trình khởi tạo công việc chuyển đổi.</value>

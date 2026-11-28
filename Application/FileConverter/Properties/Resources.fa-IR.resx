@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>فایل کردن سند</value>
  </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>حمایت مالی</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>اگر از برنامه رضایت داشتید حمایت مالی فراموش نشود </value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>دانلود آپدیت و نصب آن پس از خروج از برنامه</value>
   </data>
@@ -540,9 +534,6 @@ use maj for uppercase version</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>برای تبدیل فایل های ورد باید برنامه ورد را نصب کنید</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>سایت برنامه</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>خطا در راه اندازی عملیات تبدیل</value>

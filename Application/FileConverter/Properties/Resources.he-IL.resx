@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>פתח תיעוד</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>תרום</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>אל תשכח לתגמל אותי אם אתה אוהב את זה :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>העדכון ירד ברקע ויותקן כשתצא מהתוכנה.</value>
   </data>
@@ -540,9 +534,6 @@ use maj for uppercase version</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>יש להתקין את Microsoft Word כדי להמיר מסמכי Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>פתח את דף הבית של File Converter</value>
   </data>
   <data name="SayThanksButtonTitle" xml:space="preserve">
     <value>אמור תודה !</value>

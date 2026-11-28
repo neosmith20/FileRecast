@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Obrir documentació</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Donar</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>No us oblideu de recompensar la meva feina si us ha agradat :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>L'actualització es descarregarà en segon pla i s'instal·larà quan sortiu de File Converter.</value>
   </data>
@@ -540,9 +534,6 @@ Useu May per a la versió en majúscules</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Heu de tenir instal·lat Microsoft Word per poder convertir documents de Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Obrir el web de File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Error en iniciar la tasca de conversió.</value>

@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Açık Belgeler</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Bağış yap</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Eğer beğendiysen işimde bana yardımcı olmayı unutma :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Güncelleme arkaplanda iniyor olacak, ve File Converter'dan çıktığınızda kurulacak.</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Word belgelerini dönüştürmek için Microsoft Word yüklü olmalıdır.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>File Converter internet sitesini aç</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Dönüştürme başlatma sırasında hata meydana geldi.</value>

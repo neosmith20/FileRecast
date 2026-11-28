@@ -106,12 +106,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>បើកមើលឯកសារណែនាំ</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>ឧបត្ថម្ភ</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>កុំភ្លេចគាំទ្រស្នាដៃរបស់ខ្ញុំ ប្រសិនបើអ្នកពេញចិត្តកម្មវិធីនេះ :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>ការធ្វើបច្ចុប្បន្នភាពនឹងត្រូវទាញយកនៅពីក្រោយ (Background) ហើយនឹងដំឡើងនៅពេលអ្នកបិទកម្មវិធី File Converter។</value>
   </data>
@@ -481,9 +475,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>ចាំបាច់ត្រូវដំឡើង Microsoft Word ដើម្បីបម្លែងឯកសារ Word។</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>បើកមើលគេហទំព័រ File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>មានកំហុសអំឡុងពេលចាប់ផ្តើមដំណើរការការងារបម្លែង។</value>

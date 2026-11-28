@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Apri documentazione</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Dona</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Non dimenticare di premiare il mio lavoro se ti piace :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>L'aggiornamento verrà scaricato in background e installato una volta usciti da File Converter.</value>
   </data>
@@ -540,9 +534,6 @@ usa maj per il maiuscolo</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Per convertire i documenti Word è necessario che sia installato Microsoft Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Apri il sito di File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Errore durante l'inizializzazione del processo di conversione.</value>

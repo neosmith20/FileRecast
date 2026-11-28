@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>دستاویزات کھولیں۔</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>عطیہ کریں۔</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>اگر آپ کو یہ میرا کام پسند ہے تو انعام دینا نہ بھولیں :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>اپ ڈیٹ پس منظر میں ڈاؤن لوڈ ہو جائے گا، اور فائل کنورٹر سے باہر نکلنے کے بعد انسٹال ہو جائے گا۔</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>ورڈ دستاویزات کو تبدیل کرنے کے لیے Microsoft Word کو انسٹال کرنا ضروری ہے۔</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>فائل کنورٹر ویب سائٹ کھولیں۔</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>تبادلوں کے کام کے آغاز کے دوران خرابی۔</value>

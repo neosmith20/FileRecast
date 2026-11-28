@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Открыть документацию</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Пожертвовать</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Не забудьте вознаградить мою работу, если она вам понравится :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Обновление будет загружено в фоновом режиме и установлено после выхода из программы.</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Для преобразования документов Word необходимо установить Microsoft Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Открыть веб-сайт конвертера файлов</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Ошибка во время инициализации задания преобразования.</value>

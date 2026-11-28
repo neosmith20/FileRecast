@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>打开文件</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>捐赠</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>如果你喜欢，别忘了鼓励我的工作^_^</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>此更新将在后台下载，并在 File Converter 退出后立即开始安装。</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>要转换 Word 文档，必须安装 Microsoft Word。</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>打开 File Converter 网址</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>转换任务初始化时出错。</value>

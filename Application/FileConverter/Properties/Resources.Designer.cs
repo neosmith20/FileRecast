@@ -385,24 +385,6 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Donate.
-        /// </summary>
-        public static string DonateButtonTitle {
-            get {
-                return ResourceManager.GetString("DonateButtonTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Don&apos;t forget to reward my work if you like it :).
-        /// </summary>
-        public static string DonateDescription {
-            get {
-                return ResourceManager.GetString("DonateDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The update will be downloaded in background, and installed once you exit File Converter..
         /// </summary>
         public static string DownloadAndInstallButtonDescription {
@@ -1499,15 +1481,6 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open File Converter website.
-        /// </summary>
-        public static string WebsiteButtonDescription {
-            get {
-                return ResourceManager.GetString("WebsiteButtonDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to None.
         /// </summary>
         public static string ZeroDegreesRotationTitle {
@@ -1810,6 +1783,24 @@ namespace FileConverter.Properties {
         public static string SubtitleTrackTooltip {
             get {
                 return ResourceManager.GetString("SubtitleTrackTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File Converter was created by Adrien Allard (Tichau). Thanks to him for his work:.
+        /// </summary>
+        public static string OriginalAuthorCredit {
+            get {
+                return ResourceManager.GetString("OriginalAuthorCredit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to original project.
+        /// </summary>
+        public static string OriginalProject {
+            get {
+                return ResourceManager.GetString("OriginalProject", resourceCulture);
             }
         }
     }

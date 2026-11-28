@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>ドキュメントを開く</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>寄付する</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>もし気に入ってもらえたら、僕の作品にご褒美をあげるのを忘れないでね :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>アップデートはバックグラウンドでダウンロードされ、ファイルコンバータを終了するとインストールされます。</value>
   </data>
@@ -540,9 +534,6 @@
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Word文書を変換するには、Microsoft Wordがインストールされている必要があります。</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>ファイルコンバーターのウェブサイトを開く</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>変換ジョブの初期化中にエラーが発生しました。</value>

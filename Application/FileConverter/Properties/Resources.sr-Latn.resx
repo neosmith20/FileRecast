@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Otvori dokumentaciјu</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Doniraј</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Ne zaboravi da nagradiš moј rad ako ti se sviđa :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Ažuriranje će biti preuzeto u pozadini i instalirano kada napustite File Converter.</value>
   </data>
@@ -540,9 +534,6 @@ kotistite maj za velika slova</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word mora biti instaliran da bi se konvertovala Word dokumenta.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Otvorite File Converter internet stranicu</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Greška tokom pokretanja konverziјe.</value>

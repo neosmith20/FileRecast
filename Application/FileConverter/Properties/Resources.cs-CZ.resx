@@ -164,12 +164,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Otevřít dokumentaci</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Přispět</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Nezapomeňte mou práci odměnit, pokud se vám líbí :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Aktualizace se stáhne na pozadí a nainstaluje se po ukončení aplikace File Converter.</value>
   </data>
@@ -539,9 +533,6 @@ použijte maj pro verzi s velkými písmeny</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Pro převod dokumentů aplikace Word musí být nainstalován program Microsoft Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Otevřít webovou stránku File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Chyba při inicializaci konverzní úlohy.</value>

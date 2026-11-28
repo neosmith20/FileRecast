@@ -165,12 +165,6 @@
   <data name="DocumentationButtonDescription" xml:space="preserve">
     <value>Buka dokumentasi</value>
   </data>
-  <data name="DonateButtonTitle" xml:space="preserve">
-    <value>Donasi</value>
-  </data>
-  <data name="DonateDescription" xml:space="preserve">
-    <value>Jangan lupa untuk menghargai karya saya jika Anda menyukainya :)</value>
-  </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
     <value>Pembaruan akan diunduh di latar belakang, dan dipasang setelah Anda keluar dari File Converter</value>
   </data>
@@ -540,9 +534,6 @@ gunakan huruf besar untuk versi kapital</value>
   </data>
   <data name="ErrorMicrosoftWordIsNotAvailable" xml:space="preserve">
     <value>Microsoft Word harus terpasang untuk mengkonversi dokumen Word.</value>
-  </data>
-  <data name="WebsiteButtonDescription" xml:space="preserve">
-    <value>Buka situs web File Converter</value>
   </data>
   <data name="ErrorDuringJobInitialization" xml:space="preserve">
     <value>Kesalahan saat inisialisasi tugas konversi.</value>
