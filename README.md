@@ -12,8 +12,6 @@ Convert and compress files from the Windows Explorer context menu: select one or
 
 FileRecast is the continuation of [File Converter](https://github.com/Tichau/FileConverter) by Adrien Allard, with new features, fixes and updated components.
 
-![FileRecast usage](Resources/FileConverterUsage.gif)
-
 ## Features
 
 - **Video**: Mp4, Mkv, Webm, Ogv, Avi, animated Gif and Webp, with H.264, H.265 (HEVC) and AV1 codecs.
