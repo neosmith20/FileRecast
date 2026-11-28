@@ -10,7 +10,7 @@
         <!-- FileRecast was published as "File Converter" 2.3.1 (neosmith20) with the upgrade code of the original File Converter (Adrien Allard).
              That version is replaced. The original File Converter (2.2 and older) is left installed: both applications can be used side by side,
              and FileRecast imports its presets the first time it runs. -->
-        <Upgrade Code="e3ca717b-a897-418a-bbef-5c7e35c76e4b">
+        <Upgrade Id="e3ca717b-a897-418a-bbef-5c7e35c76e4b">
             <UpgradeVersion Minimum="2.3.1" IncludeMinimum="yes" Maximum="2.4.0" IncludeMaximum="no" Property="FILECONVERTER231FOUND" />
         </Upgrade>
         
