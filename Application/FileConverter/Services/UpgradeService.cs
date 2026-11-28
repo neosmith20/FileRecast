@@ -18,7 +18,7 @@ namespace FileConverter.Services
     public class UpgradeService : ObservableObject, IUpgradeService
     {
         // Update feed (version.xml and CHANGELOG.md) of the neosmith20 fork, updated by .github/workflows/release.yml.
-        private const string BaseURI = "https://raw.githubusercontent.com/neosmith20/FileConverter/main/";
+        private const string BaseURI = "https://raw.githubusercontent.com/neosmith20/FileRecast/main/";
 
         [NotNull]
         private readonly WebClient webClient = new WebClient();
@@ -208,7 +208,7 @@ namespace FileConverter.Services
 
             Uri uri = new Uri(this.UpgradeVersionDescription.InstallerURL);
 
-            string fileName = "FileConverter-setup.msi";
+            string fileName = "FileRecast-setup.msi";
             Regex retrieveFileNameRegex = new Regex("/([^/]*)");
             MatchCollection matchCollection = retrieveFileNameRegex.Matches(this.UpgradeVersionDescription.InstallerURL);
             if (matchCollection.Count > 0)
@@ -242,7 +242,7 @@ namespace FileConverter.Services
             }
             catch (Exception exception)
             {
-                Debug.LogError("Failed to download the new File Converter upgrade. You should try again or download it manually.");
+                Debug.LogError("Failed to download the new FileRecast upgrade. You should try again or download it manually.");
                 Debug.Log(exception.ToString());
                 this.UpgradeVersionDescription.NeedToUpgrade = false;
             }

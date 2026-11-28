@@ -136,7 +136,7 @@
     <value>Audio</value>
   </data>
   <data name="AutomaticallyCheckForUpdates" xml:space="preserve">
-    <value>Controlla automaticamente gli aggiornamenti all'avvio di File Converter</value>
+    <value>Controlla automaticamente gli aggiornamenti all'avvio di FileRecast</value>
   </data>
   <data name="AutomaticallyExitWhenAllConversionsFinished" xml:space="preserve">
     <value>Esci automaticamente quando tutte le conversioni sono completate</value>
@@ -166,10 +166,10 @@
     <value>Apri documentazione</value>
   </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
-    <value>L'aggiornamento verrà scaricato in background e installato una volta usciti da File Converter.</value>
+    <value>L'aggiornamento verrà scaricato in background e installato una volta usciti da FileRecast.</value>
   </data>
   <data name="DownloadAndInstallButtonTitle" xml:space="preserve">
-    <value>Installa quando Io esco da File Converter</value>
+    <value>Installa quando Io esco da FileRecast</value>
   </data>
   <data name="Encoding" xml:space="preserve">
     <value>Codifica :</value>
@@ -178,7 +178,7 @@
     <value>Velocità di codifica :</value>
   </data>
   <data name="FileConverterStartHelp1" xml:space="preserve">
-    <value>File Converter è un'estensione di shell.</value>
+    <value>FileRecast è un'estensione di shell.</value>
   </data>
   <data name="FileConverterStartHelp2" xml:space="preserve">
     <value>Ciò significa che è integrato in Esplora risorse di Windows.</value>
@@ -211,10 +211,10 @@
     <value>Nessuno</value>
   </data>
   <data name="InstallButtonDescription" xml:space="preserve">
-    <value>L'aggiornamento è stato scaricato. Esci da File Converter e installa subito l'aggiornamento.</value>
+    <value>L'aggiornamento è stato scaricato. Esci da FileRecast e installa subito l'aggiornamento.</value>
   </data>
   <data name="InstallButtonTitle" xml:space="preserve">
-    <value>Installa quando esco da File Converter</value>
+    <value>Installa quando esco da FileRecast</value>
   </data>
   <data name="IssueButtonDescription" xml:space="preserve">
     <value>Segnala un problema</value>
@@ -302,7 +302,7 @@ usa maj per il maiuscolo</value>
     <value>Vedi il registro delle modifiche ...</value>
   </data>
   <data name="Settings" xml:space="preserve">
-    <value>Impostazioni File Converter</value>
+    <value>Impostazioni FileRecast</value>
   </data>
   <data name="SettingsButtonTooltip" xml:space="preserve">
     <value>Impostazioni</value>
@@ -314,13 +314,13 @@ usa maj per il maiuscolo</value>
     <value>Rotazione di 90° in senso orario</value>
   </data>
   <data name="UpgradeAvailable" xml:space="preserve">
-    <value>È disponibile un aggiornamento per File Converter. Si consiglia vivamente di installarlo il prima possibile!</value>
+    <value>È disponibile un aggiornamento per FileRecast. Si consiglia vivamente di installarlo il prima possibile!</value>
   </data>
   <data name="UpgradeDownloadInProgress" xml:space="preserve">
     <value>Scaricamento dell'aggiornamento in corso...</value>
   </data>
   <data name="UpgradeWindowTitle" xml:space="preserve">
-    <value>Aggiornamenti File Converter</value>
+    <value>Aggiornamenti FileRecast</value>
   </data>
   <data name="VideoEncodingQualityTooltip" xml:space="preserve">
     <value>Definisce il rapporto tra "dimensione del file" e "qualità video". Un valore più basso produrrà un file più piccolo, mentre un valore più alto produrrà una qualità video migliore.</value>
@@ -488,7 +488,7 @@ usa maj per il maiuscolo</value>
     <value>Stereo</value>
   </data>
   <data name="FileConverterStartHelp3" xml:space="preserve">
-    <value>Per utilizzare File Converter, apri Esplora risorse e fai clic con il pulsante destro del mouse su un file qualsiasi per visualizzare il menu contestuale in cui troverai i comandi di File Converter (consulta la documentazione online per vedere l'elenco dei formati di file compatibili).</value>
+    <value>Per utilizzare FileRecast, apri Esplora risorse e fai clic con il pulsante destro del mouse su un file qualsiasi per visualizzare il menu contestuale in cui troverai i comandi di FileRecast (consulta la documentazione online per vedere l'elenco dei formati di file compatibili).</value>
   </data>
   <data name="LicenceHeader1" xml:space="preserve">
     <value>**Questo programma è un software gratuito**.</value>

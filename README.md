@@ -1,12 +1,14 @@
-# File Converter
+# FileRecast
 
-[![Build](https://github.com/neosmith20/FileConverter/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/neosmith20/FileConverter/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/neosmith20/FileConverter?label=release)](https://github.com/neosmith20/FileConverter/releases/latest)
+[![Build](https://github.com/neosmith20/FileRecast/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/neosmith20/FileRecast/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/neosmith20/FileRecast?label=release)](https://github.com/neosmith20/FileRecast/releases/latest)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE.md)
 
 Convert and compress files from the Windows Explorer context menu: select one or more files, right-click, pick a preset, done.
 
-![File Converter usage](Resources/FileConverterUsage.gif)
+FileRecast is the continuation of [File Converter](https://github.com/Tichau/FileConverter) by Adrien Allard, with new features, fixes and updated components.
+
+![FileRecast usage](Resources/FileConverterUsage.gif)
 
 ## Features
 
@@ -21,23 +23,29 @@ Convert and compress files from the Windows Explorer context menu: select one or
 
 ## Download and install
 
-1. Download `FileConverter-x.y.z-x64-setup.msi` from the [latest release](https://github.com/neosmith20/FileConverter/releases/latest).
+1. Download `FileRecast-x.y.z-x64-setup.msi` from the [latest release](https://github.com/neosmith20/FileRecast/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
 
 **Requirements**: Windows 10 or 11 (64-bit) and .NET Framework 4.8, which is included in current versions of Windows.
 
-File Converter checks for new versions when it starts and offers to download them. You can turn this off in the settings.
+FileRecast checks for new versions when it starts and offers to download them. You can turn this off in the settings.
+
+## Coming from File Converter?
+
+- The first time FileRecast runs, it imports your File Converter presets and settings. File Converter's own files are not changed.
+- FileRecast and File Converter can be installed side by side: each has its own menu entry, settings and installation folder. Uninstall File Converter from Windows Settings > Apps if you no longer need it.
+- If you installed "File Converter 2.3.1" from this repository, installing FileRecast replaces it.
 
 ## How to use
 
 1. Select one or more files in Windows Explorer and right-click them.
-2. Open **File Converter** and choose a preset, for example **To Mp4** or **To Jpg**.
+2. Open **FileRecast** and choose a preset, for example **To Mp4** or **To Jpg**.
 
-On Windows 11, File Converter appears directly in the compact menu, and also under **Show more options**.
+On Windows 11, FileRecast appears directly in the compact menu, and also under **Show more options**.
 
 By default, each converted file is saved next to its original. A window shows the progress of each file (it can also close by itself when everything is done: see the settings).
 
-To change the presets or the application options, open **File Converter Settings** from the Start menu, or choose **Configure presets...** at the bottom of the File Converter menu.
+To change the presets or the application options, open **FileRecast Settings** from the Start menu, or choose **Configure presets...** at the bottom of the FileRecast menu.
 
 More help:
 
@@ -47,10 +55,10 @@ More help:
 
 ## Reporting a problem
 
-Check [Troubleshooting](docs/troubleshooting.md) first. Otherwise, [open an issue](https://github.com/neosmith20/FileConverter/issues) with:
+Check [Troubleshooting](docs/troubleshooting.md) first. Otherwise, [open an issue](https://github.com/neosmith20/FileRecast/issues) with:
 
 - your Windows version,
-- your File Converter version (shown in the settings, under **About**),
+- your FileRecast version (shown in the settings, under **About**),
 - the preset you used and the type of file,
 - the diagnostics log, if you have it (see [Troubleshooting](docs/troubleshooting.md#diagnostics-logs)).
 
@@ -60,7 +68,7 @@ Bug fixes, new presets and translations are welcome. [CONTRIBUTING.md](CONTRIBUT
 
 ## Credits
 
-File Converter was created by **Adrien Allard** ([Tichau](https://github.com/Tichau)) in 2014. This repository continues his work from the [original project](https://github.com/Tichau/FileConverter). Thanks to him and to everyone who contributed to it.
+FileRecast is based on **File Converter**, created by **Adrien Allard** ([Tichau](https://github.com/Tichau)) in 2014. FileRecast continues his work from the [original project](https://github.com/Tichau/FileConverter). Thanks to him and to everyone who contributed to it.
 
 <details>
 <summary>Translations</summary>
@@ -107,4 +115,4 @@ File Converter was created by **Adrien Allard** ([Tichau](https://github.com/Tic
 
 ## License
 
-File Converter is free software, released under the [GNU General Public License v3.0](LICENSE.md).
+FileRecast is free software, released under the [GNU General Public License v3.0](LICENSE.md).

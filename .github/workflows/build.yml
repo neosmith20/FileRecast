@@ -1,6 +1,6 @@
 name: Build and check
 
-# Builds File Converter on Windows (application, shell extension and installer), runs the code analysis,
+# Builds FileRecast on Windows (application, shell extension and installer), runs the code analysis,
 # the static checks (Tools/CodeCheck), the ffmpeg smoke tests and the unit tests.
 on:
   push:
@@ -93,7 +93,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path to-sign -Force | Out-Null
           $files = @(
-            'Application/FileConverter/bin/x64/Release/FileConverter.exe',
+            'Application/FileConverter/bin/x64/Release/FileRecast.exe',
             'Application/FileConverter/bin/x64/Release/FileConverterExtension.dll',
             'Application/FileConverterShell/bin/x64/Release/FileConverterShell.dll'
           )
@@ -164,10 +164,10 @@ jobs:
           function Fail([string]$message) { Write-Host "::error title=Build output::$message"; $script:failed = $true }
 
           # Translations: the satellite assemblies must be real files in the Languages folder, and the application must know where they are.
-          $satellites = Get-ChildItem "$bin/Languages" -Recurse -Filter 'FileConverter.resources.dll' -ErrorAction SilentlyContinue
+          $satellites = Get-ChildItem "$bin/Languages" -Recurse -Filter 'FileRecast.resources.dll' -ErrorAction SilentlyContinue
           if ($satellites.Count -lt 20) { Fail "Only $($satellites.Count) translation assemblies found in $bin/Languages." }
           $satellites | Where-Object { $_.Length -eq 0 } | ForEach-Object { Fail "Empty translation assembly: $($_.FullName)" }
-          if (-not (Select-String -Path "$bin/FileConverter.exe.config" -Pattern 'privatePath="Languages"' -Quiet)) { Fail 'FileConverter.exe.config does not declare the Languages probing path.' }
+          if (-not (Select-String -Path "$bin/FileRecast.exe.config" -Pattern 'privatePath="Languages"' -Quiet)) { Fail 'FileRecast.exe.config does not declare the Languages probing path.' }
           Write-Host "$($satellites.Count) translation assemblies."
 
           # Every library of the application must be packaged by the installer.
@@ -214,12 +214,12 @@ jobs:
       - name: Unit tests (output path templates)
         shell: powershell
         run: |
-          ./Tests/PathHelpers.Tests.ps1 -Executable Application/FileConverter/bin/x64/Release/FileConverter.exe
+          ./Tests/PathHelpers.Tests.ps1 -Executable Application/FileConverter/bin/x64/Release/FileRecast.exe
 
       - name: Upload installer
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: FileConverter-setup
+          name: FileRecast-setup
           path: Installer/bin/x64/Release/*.msi
           if-no-files-found: error

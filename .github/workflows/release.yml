@@ -40,7 +40,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: FileConverter-setup
+          name: FileRecast-setup
           path: artifact
 
       - name: Create the GitHub release
@@ -69,7 +69,7 @@ jobs:
           }
           Write-Host "Release $tag from $commit."
           $msi = Get-ChildItem artifact -Filter '*.msi' | Select-Object -First 1
-          $assetName = "FileConverter-$displayVersion-x64-setup.msi"
+          $assetName = "FileRecast-$displayVersion-x64-setup.msi"
           Copy-Item $msi.FullName $assetName
 
           # Release notes: the section of CHANGELOG.md for this version.
@@ -87,9 +87,9 @@ jobs:
             # Draft left by a previous run that stopped: complete it.
             gh release upload $tag $assetName --clobber
             if ($LASTEXITCODE -ne 0) { Fail 'Could not attach the installer to the draft release.' }
-            gh release edit $tag --title "File Converter $displayVersion" --notes-file notes.md
+            gh release edit $tag --title "FileRecast $displayVersion" --notes-file notes.md
           } else {
-            gh release create $tag $assetName --draft --target $commit --title "File Converter $displayVersion" --notes-file notes.md
+            gh release create $tag $assetName --draft --target $commit --title "FileRecast $displayVersion" --notes-file notes.md
             if ($LASTEXITCODE -ne 0) { Fail 'Could not create the draft release.' }
           }
 

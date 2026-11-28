@@ -33,9 +33,9 @@ namespace FileConverterExtension
             {
                 if (PathHelpers.fileConverterRegistryKey == null)
                 {
-                    // May stay null if File Converter is not (correctly) installed: callers must handle it.
-                    PathHelpers.fileConverterRegistryKey = Registry.CurrentUser.OpenSubKey(@"Software\FileConverter")
-                        ?? Registry.LocalMachine.OpenSubKey(@"Software\FileConverter");
+                    // May stay null if FileRecast is not (correctly) installed: callers must handle it.
+                    PathHelpers.fileConverterRegistryKey = Registry.CurrentUser.OpenSubKey(@"Software\FileRecast")
+                        ?? Registry.LocalMachine.OpenSubKey(@"Software\FileRecast");
                 }
 
                 return PathHelpers.fileConverterRegistryKey;
@@ -52,9 +52,9 @@ namespace FileConverterExtension
 
                     if (string.IsNullOrEmpty(PathHelpers.fileConverterPath))
                     {
-                        // Fallback: File Converter is installed next to this extension.
+                        // Fallback: FileRecast is installed next to this extension.
                         string extensionDirectory = Path.GetDirectoryName(typeof(PathHelpers).Assembly.Location);
-                        string localExecutablePath = Path.Combine(extensionDirectory ?? string.Empty, "FileConverter.exe");
+                        string localExecutablePath = Path.Combine(extensionDirectory ?? string.Empty, "FileRecast.exe");
                         if (File.Exists(localExecutablePath))
                         {
                             PathHelpers.fileConverterPath = localExecutablePath;
@@ -66,16 +66,50 @@ namespace FileConverterExtension
             }
         }
 
+        /// <summary>
+        /// Name of the settings file of the user (in <see cref="GetUserDataFolderPath"/>).
+        /// </summary>
+        public const string UserSettingsFileName = "Settings.user.xml";
+
+        /// <summary>
+        /// FileRecast is based on File Converter: the first time FileRecast runs, it copies the presets and settings of File Converter
+        /// (if it is installed) so that nothing has to be configured again. File Converter's own files are not modified.
+        /// </summary>
+        /// <param name="fileConverterFolder">The File Converter data folder (%LOCALAPPDATA%\FileConverter).</param>
+        /// <param name="fileRecastFolder">The new FileRecast data folder.</param>
+        /// <returns>True if settings were imported.</returns>
+        public static bool ImportFileConverterSettings(string fileConverterFolder, string fileRecastFolder)
+        {
+            try
+            {
+                string source = Path.Combine(fileConverterFolder, PathHelpers.UserSettingsFileName);
+                string destination = Path.Combine(fileRecastFolder, PathHelpers.UserSettingsFileName);
+                if (!File.Exists(source) || File.Exists(destination))
+                {
+                    return false;
+                }
+
+                File.Copy(source, destination);
+                return true;
+            }
+            catch (Exception)
+            {
+                // Not blocking: FileRecast starts with its default presets.
+                return false;
+            }
+        }
+
         public static string GetUserDataFolderPath
         {
             get
             {
-                string path = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
-                path = Path.Combine(path, "FileConverter");
+                string localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+                string path = Path.Combine(localAppData, "FileRecast");
 
                 if (!Directory.Exists(path))
                 {
                     Directory.CreateDirectory(path);
+                    PathHelpers.ImportFileConverterSettings(Path.Combine(localAppData, "FileConverter"), path);
                 }
 
                 return path;

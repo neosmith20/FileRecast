@@ -1,7 +1,7 @@
 // <copyright file="ExplorerCommand.cpp" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 //
 // Windows 11 context menu (IExplorerCommand). Windows 11 only shows IExplorerCommand handlers declared by a package
-// at the top level of the explorer context menu: see Package/AppxManifest.xml (sparse package registered by File Converter).
+// at the top level of the explorer context menu: see Package/AppxManifest.xml (sparse package registered by FileRecast).
 
 #include "Common.h"
 #include "ContextMenu.h"
@@ -375,13 +375,13 @@ namespace FileConverterShell
             return new (std::nothrow) CommandEnumerator(std::move(commands));
         }
 
-        // "File Converter" entry of the Windows 11 context menu.
+        // "FileRecast" entry of the Windows 11 context menu.
         class RootCommand final : public CommandBase
         {
         public:
             RootCommand()
             {
-                this->title = L"File Converter";
+                this->title = L"FileRecast";
                 this->iconLocation = GetIconLocation(IconId::Application);
             }
 

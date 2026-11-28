@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <!-- Native explorer context menu of File Converter (classic menu + Windows 11 menu). No .NET runtime, no C++ runtime dependency. -->
+  <!-- Native explorer context menu of FileRecast (classic menu + Windows 11 menu). No .NET runtime, no C++ runtime dependency. -->
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
       <Configuration>Debug</Configuration>
@@ -83,7 +83,7 @@
     "unsigned package" OID, which lets Windows 11 register the package without signature.
   -->
   <PropertyGroup>
-    <PackagePublisher Condition="'$(PackagePublisher)' == ''">CN=File Converter, O=neosmith20, OID.2.25.311729368913984317654407730594956997722=1</PackagePublisher>
+    <PackagePublisher Condition="'$(PackagePublisher)' == ''">CN=FileRecast, O=neosmith20, OID.2.25.311729368913984317654407730594956997722=1</PackagePublisher>
     <PackageVersion Condition="'$(PackageVersion)' == ''">2.4.0.0</PackageVersion>
     <PackageLayoutDir>$(IntDir)PackageLayout\</PackageLayoutDir>
   </PropertyGroup>

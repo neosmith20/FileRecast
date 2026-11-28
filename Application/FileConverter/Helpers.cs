@@ -149,9 +149,9 @@ namespace FileConverter
         }
 
         /// <summary>
-        /// Name of the sparse package that gives File Converter its Windows 11 context menu (see Application/FileConverterShell/Package).
+        /// Name of the sparse package that gives FileRecast its Windows 11 context menu (see Application/FileConverterShell/Package).
         /// </summary>
-        public const string ExplorerPackageName = "FileConverter.ContextMenu";
+        public const string ExplorerPackageName = "FileRecast.ContextMenu";
 
         /// <summary>
         /// CLSID of the former .NET (SharpShell) explorer extension, replaced by the native FileConverterShell.dll in version 2.4.
@@ -159,7 +159,7 @@ namespace FileConverter
         private const string LegacyShellExtensionClsid = "{AF9B72B5-F4E4-44B0-A3D9-B55B748EFE90}";
 
         /// <summary>
-        /// Removes the registration of the former .NET explorer extension (registered with RegAsm by File Converter 2.3 and older).
+        /// Removes the registration of the former .NET explorer extension (registered with RegAsm by File Converter 2.3.1 and older, before the project became FileRecast).
         /// The previous installers did not remove it during upgrades, so the new installer cleans it.
         /// </summary>
         /// <returns>True if nothing is left.</returns>
@@ -168,7 +168,7 @@ namespace FileConverter
             if (!Application.IsInAdmininstratorPrivileges)
             {
                 // No message box: this runs during the installation.
-                Diagnostics.Debug.Log("File Converter needs administrator privileges to remove the former shell extension.");
+                Diagnostics.Debug.Log("FileRecast needs administrator privileges to remove the former shell extension.");
                 return false;
             }
 
@@ -230,10 +230,10 @@ namespace FileConverter
         }
 
         /// <summary>
-        /// Registers the sparse package that adds File Converter to the Windows 11 context menu, for the current user.
+        /// Registers the sparse package that adds FileRecast to the Windows 11 context menu, for the current user.
         /// Without code signing, the package is registered as an unsigned package (supported by Windows 11).
         /// </summary>
-        /// <param name="installationDirectory">The directory that contains FileConverter.exe and FileConverterShell.msix.</param>
+        /// <param name="installationDirectory">The directory that contains FileRecast.exe and FileConverterShell.msix.</param>
         /// <returns>True on success, false if the package could not be registered (the classic context menu still works).</returns>
         public static bool RegisterExplorerPackage(string installationDirectory)
         {

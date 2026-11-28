@@ -3,9 +3,9 @@
     Unit tests of FileConverter.PathHelpers.GenerateFilePathFromTemplate (output file name templates).
 
 .DESCRIPTION
-    Loads the built FileConverter.exe (.NET Framework) and checks the generated output paths.
+    Loads the built FileRecast.exe (.NET Framework) and checks the generated output paths.
     Run with Windows PowerShell 5.1 (it runs on the .NET Framework):
-        powershell -File Tests/PathHelpers.Tests.ps1 -Executable Application/FileConverter/bin/x64/Release/FileConverter.exe
+        powershell -File Tests/PathHelpers.Tests.ps1 -Executable Application/FileConverter/bin/x64/Release/FileRecast.exe
     Based on the regression test of github PR #813 (issue #797).
 #>
 param([Parameter(Mandatory = $true)][string]$Executable)

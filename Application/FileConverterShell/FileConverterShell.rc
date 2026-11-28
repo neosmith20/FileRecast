@@ -20,13 +20,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "File Converter"
-            VALUE "FileDescription", "File Converter explorer context menu"
+            VALUE "CompanyName", "FileRecast"
+            VALUE "FileDescription", "FileRecast explorer context menu"
             VALUE "FileVersion", "2.4.0.0"
             VALUE "InternalName", "FileConverterShell.dll"
             VALUE "LegalCopyright", "GNU General Public License v3"
             VALUE "OriginalFilename", "FileConverterShell.dll"
-            VALUE "ProductName", "File Converter"
+            VALUE "ProductName", "FileRecast"
             VALUE "ProductVersion", "2.4.0.0"
         END
     END

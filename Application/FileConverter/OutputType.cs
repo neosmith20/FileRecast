@@ -3,7 +3,7 @@
 namespace FileConverter
 {
     /// <summary>
-    /// Output types supported by File Converter.
+    /// Output types supported by FileRecast.
     /// </summary>
     /// <remarks>
     /// Values are serialized by name in the settings files, so new values can be inserted anywhere,

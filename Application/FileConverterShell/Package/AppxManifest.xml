@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sparse package of File Converter: it gives File Converter a package identity so Windows 11 shows its
+  Sparse package of FileRecast: it gives FileRecast a package identity so Windows 11 shows its
   IExplorerCommand handler (FileConverterShell.dll) at the top level of the explorer context menu.
   The package only contains this manifest and the logos: the files stay in the installation folder (external location).
-  It is built by FileConverterShell.vcxproj (MakeAppx) and registered by FileConverter.exe after the installation.
+  It is built by FileConverterShell.vcxproj (MakeAppx) and registered by FileRecast.exe after the installation.
   __PACKAGE_PUBLISHER__ and __PACKAGE_VERSION__ are replaced at build time: unsigned builds use a publisher with the
   "unsigned package" OID, signed builds use the subject of the signing certificate.
 -->
@@ -16,10 +16,10 @@
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap10 desktop4 desktop5 com rescap">
-  <Identity Name="FileConverter.ContextMenu" Publisher="__PACKAGE_PUBLISHER__" Version="__PACKAGE_VERSION__" ProcessorArchitecture="x64" />
+  <Identity Name="FileRecast.ContextMenu" Publisher="__PACKAGE_PUBLISHER__" Version="__PACKAGE_VERSION__" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>File Converter</DisplayName>
-    <PublisherDisplayName>File Converter</PublisherDisplayName>
+    <DisplayName>FileRecast</DisplayName>
+    <PublisherDisplayName>FileRecast</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
   </Properties>
@@ -34,8 +34,8 @@
     <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
   <Applications>
-    <Application Id="FileConverter" Executable="FileConverter.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
-      <uap:VisualElements AppListEntry="none" DisplayName="File Converter" Description="File Converter explorer context menu"
+    <Application Id="FileRecast" Executable="FileRecast.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements AppListEntry="none" DisplayName="FileRecast" Description="FileRecast explorer context menu"
                           BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
         <desktop4:Extension Category="windows.fileExplorerContextMenus">
@@ -47,7 +47,7 @@
         </desktop4:Extension>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:SurrogateServer DisplayName="File Converter context menu">
+            <com:SurrogateServer DisplayName="FileRecast context menu">
               <com:Class Id="4C48BC89-955F-4BFF-BE45-9892C65F6F1F" Path="FileConverterShell.dll" ThreadingModel="STA" />
             </com:SurrogateServer>
           </com:ComServer>

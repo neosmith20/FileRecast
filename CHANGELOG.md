@@ -2,6 +2,7 @@
 
 ## Version 2.4
 
+- New name: File Converter (neosmith20 edition) is now **FileRecast**. It installs next to the original File Converter without interfering with it, imports its presets and settings the first time it runs, and replaces File Converter 2.3.1 from this repository.
 - New: Windows 11 context menu: "File Converter" now appears in the new compact menu, not only under "Show more options".
 - New: Dark mode: new "Theme" setting (same as Windows, light or dark) (github issue #771).
 - New: Pdf output can combine all the selected images and pdf files into one pdf file (github issue #769).

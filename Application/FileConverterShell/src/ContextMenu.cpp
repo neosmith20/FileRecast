@@ -163,7 +163,7 @@ namespace FileConverterShell
 
             if (!hasPreset || commandId > lastCommandId)
             {
-                // Nothing to convert: no File Converter menu (same as the former extension).
+                // Nothing to convert: no FileRecast menu (same as the former extension).
                 DestroyMenu(fileConverterMenu);
                 this->commands.clear();
                 return MAKE_HRESULT(SEVERITY_SUCCESS, FACILITY_NULL, 0);
@@ -179,7 +179,7 @@ namespace FileConverterShell
             item.fMask = MIIM_STRING | MIIM_SUBMENU | MIIM_BITMAP | MIIM_ID;
             item.wID = 0;
             item.hSubMenu = fileConverterMenu;
-            item.dwTypeData = const_cast<wchar_t*>(L"File Converter");
+            item.dwTypeData = const_cast<wchar_t*>(L"FileRecast");
             item.hbmpItem = GetMenuBitmap(IconId::Application);
             InsertMenuItemW(menu, indexMenu, TRUE, &item);
 
@@ -229,7 +229,7 @@ namespace FileConverterShell
             {
                 std::wstring text = type == GCS_VERBW
                     ? (iterator->second.type == CommandType::Settings ? L"fileconverter.settings" : L"fileconverter.convert")
-                    : (iterator->second.type == CommandType::Settings ? L"Configure the File Converter presets" : L"Convert with File Converter");
+                    : (iterator->second.type == CommandType::Settings ? L"Configure the FileRecast presets" : L"Convert with FileRecast");
                 wcsncpy_s(reinterpret_cast<wchar_t*>(name), nameLength, text.c_str(), _TRUNCATE);
                 return S_OK;
             }

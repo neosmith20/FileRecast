@@ -151,7 +151,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Automatically check for updates when File Converter starts.
+        ///   Looks up a localized string similar to Automatically check for updates when FileRecast starts.
         /// </summary>
         public static string AutomaticallyCheckForUpdates {
             get {
@@ -385,7 +385,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The update will be downloaded in background, and installed once you exit File Converter..
+        ///   Looks up a localized string similar to The update will be downloaded in background, and installed once you exit FileRecast..
         /// </summary>
         public static string DownloadAndInstallButtonDescription {
             get {
@@ -394,7 +394,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Install when I exit File Converter.
+        ///   Looks up a localized string similar to Install when I exit FileRecast.
         /// </summary>
         public static string DownloadAndInstallButtonTitle {
             get {
@@ -691,7 +691,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File Converter is a shell extension..
+        ///   Looks up a localized string similar to FileRecast is a shell extension..
         /// </summary>
         public static string FileConverterStartHelp1 {
             get {
@@ -709,7 +709,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to To use File Converter please open the explorer and right-click on any file you like to bring up the context menu where you will find File Converter commands (see the readme file to see the list of compatible file formats)..
+        ///   Looks up a localized string similar to To use FileRecast please open the explorer and right-click on any file you like to bring up the context menu where you will find FileRecast commands (see the readme file to see the list of compatible file formats)..
         /// </summary>
         public static string FileConverterStartHelp3 {
             get {
@@ -880,7 +880,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The update has been downloaded. Exit File Converter and install the update now..
+        ///   Looks up a localized string similar to The update has been downloaded. Exit FileRecast and install the update now..
         /// </summary>
         public static string InstallButtonDescription {
             get {
@@ -889,7 +889,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Install when I exit File Converter.
+        ///   Looks up a localized string similar to Install when I exit FileRecast.
         /// </summary>
         public static string InstallButtonTitle {
             get {
@@ -1310,7 +1310,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An update for File Converter is available. It is strongly recommended that you install it as soon as possible!.
+        ///   Looks up a localized string similar to An update for FileRecast is available. It is strongly recommended that you install it as soon as possible!.
         /// </summary>
         public static string UpgradeAvailable {
             get {
@@ -1328,7 +1328,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File Converter Updates.
+        ///   Looks up a localized string similar to FileRecast Updates.
         /// </summary>
         public static string UpgradeWindowTitle {
             get {
@@ -1670,7 +1670,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Applies the next time File Converter opens..
+        ///   Looks up a localized string similar to Applies the next time FileRecast opens..
         /// </summary>
         public static string ThemeHelp {
             get {
@@ -1787,7 +1787,7 @@ namespace FileConverter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File Converter was created by Adrien Allard (Tichau). Thanks to him for his work:.
+        ///   Looks up a localized string similar to FileRecast is based on File Converter, created by Adrien Allard (Tichau). Thanks to him for his work:.
         /// </summary>
         public static string OriginalAuthorCredit {
             get {

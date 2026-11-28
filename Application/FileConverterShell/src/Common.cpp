@@ -86,7 +86,7 @@ namespace FileConverterShell
             std::wstring path;
             if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DEFAULT, nullptr, &localAppData)))
             {
-                path = std::wstring(localAppData) + L"\\FileConverter\\Settings.user.xml";
+                path = std::wstring(localAppData) + L"\\FileRecast\\Settings.user.xml";
             }
 
             CoTaskMemFree(localAppData);
@@ -95,12 +95,12 @@ namespace FileConverterShell
 
         bool ReadDisplayPresetIcons()
         {
-            std::wstring value = ReadRegistryString(HKEY_CURRENT_USER, L"Software\\FileConverter", L"DisplayPresetIcons");
+            std::wstring value = ReadRegistryString(HKEY_CURRENT_USER, L"Software\\FileRecast", L"DisplayPresetIcons");
             return _wcsicmp(value.c_str(), L"True") == 0;
         }
     }
 
-    // Reads the conversion presets of a File Converter settings file (Settings.user.xml or Settings.default.xml):
+    // Reads the conversion presets of a FileRecast settings file (Settings.user.xml or Settings.default.xml):
     // <Settings><ConversionPreset Name="Folder/Name"><InputTypes>mp3</InputTypes>...</ConversionPreset>...</Settings>
     bool LoadPresetsFromFile(const std::wstring& path, std::vector<Preset>& presets)
     {
@@ -190,7 +190,7 @@ namespace FileConverterShell
 
             if (FAILED(result))
             {
-                // The file may be being written by File Converter right now: keep the previous presets.
+                // The file may be being written by FileRecast right now: keep the previous presets.
                 success = false;
             }
         }
@@ -337,7 +337,7 @@ namespace FileConverterShell
             return result;
         }
 
-        // Writes the file list in the temp folder (UTF-8, one path per line). File Converter deletes it once read.
+        // Writes the file list in the temp folder (UTF-8, one path per line). FileRecast deletes it once read.
         std::wstring WriteFileList(const std::vector<std::wstring>& paths)
         {
             wchar_t tempDirectory[MAX_PATH + 1] = {};
@@ -348,7 +348,7 @@ namespace FileConverterShell
 
             for (int index = 0; index < 1000; ++index)
             {
-                std::wstring path = std::wstring(tempDirectory) + (index == 0 ? L"file-converter-input-list.txt" : L"file-converter-input-list-" + std::to_wstring(index) + L".txt");
+                std::wstring path = std::wstring(tempDirectory) + (index == 0 ? L"filerecast-input-list.txt" : L"filerecast-input-list-" + std::to_wstring(index) + L".txt");
                 HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY, nullptr);
                 if (file == INVALID_HANDLE_VALUE)
                 {
@@ -390,7 +390,7 @@ namespace FileConverterShell
             std::wstring executable = GetFileConverterPath();
             if (executable.empty() || !FileExists(executable))
             {
-                MessageBoxW(owner, L"Can't find the File Converter executable. You should try to reinstall the application.", L"File Converter", MB_OK | MB_ICONERROR);
+                MessageBoxW(owner, L"Can't find the FileRecast executable. You should try to reinstall the application.", L"FileRecast", MB_OK | MB_ICONERROR);
                 return;
             }
 
@@ -402,7 +402,7 @@ namespace FileConverterShell
             PROCESS_INFORMATION processInformation = {};
             if (!CreateProcessW(executable.c_str(), &commandLine[0], nullptr, nullptr, FALSE, 0, nullptr, workingDirectory.empty() ? nullptr : workingDirectory.c_str(), &startupInfo, &processInformation))
             {
-                MessageBoxW(owner, L"Can't start File Converter.", L"File Converter", MB_OK | MB_ICONERROR);
+                MessageBoxW(owner, L"Can't start FileRecast.", L"FileRecast", MB_OK | MB_ICONERROR);
                 return;
             }
 
@@ -418,16 +418,16 @@ namespace FileConverterShell
 
     std::wstring GetFileConverterPath()
     {
-        std::wstring path = ReadRegistryString(HKEY_CURRENT_USER, L"Software\\FileConverter", L"Path");
+        std::wstring path = ReadRegistryString(HKEY_CURRENT_USER, L"Software\\FileRecast", L"Path");
         if (path.empty())
         {
-            path = ReadRegistryString(HKEY_LOCAL_MACHINE, L"Software\\FileConverter", L"Path");
+            path = ReadRegistryString(HKEY_LOCAL_MACHINE, L"Software\\FileRecast", L"Path");
         }
 
         if (path.empty() || !FileExists(path))
         {
-            // Fallback: File Converter is installed next to this extension.
-            std::wstring localPath = GetModuleDirectory() + L"\\FileConverter.exe";
+            // Fallback: FileRecast is installed next to this extension.
+            std::wstring localPath = GetModuleDirectory() + L"\\FileRecast.exe";
             if (FileExists(localPath))
             {
                 path = localPath;
@@ -543,7 +543,7 @@ namespace FileConverterShell
         std::wstring fileListPath = WriteFileList(selectedPaths);
         if (fileListPath.empty())
         {
-            MessageBoxW(owner, L"Can't write the list of files to convert in the temporary folder.", L"File Converter", MB_OK | MB_ICONERROR);
+            MessageBoxW(owner, L"Can't write the list of files to convert in the temporary folder.", L"FileRecast", MB_OK | MB_ICONERROR);
             return;
         }
 

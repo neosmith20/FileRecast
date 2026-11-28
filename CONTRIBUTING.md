@@ -1,8 +1,10 @@
-# Contributing to File Converter
+# Contributing to FileRecast
 
-Thanks for helping. Bug reports and ideas go in the [issues](https://github.com/neosmith20/FileConverter/issues); code, presets and translations come as pull requests against `main`.
+Thanks for helping. Bug reports and ideas go in the [issues](https://github.com/neosmith20/FileRecast/issues); code, presets and translations come as pull requests against `main`.
 
 ## Project layout
+
+FileRecast is based on File Converter: the source folders, projects and C# namespaces keep their original `FileConverter` names, which keeps the history easy to follow. The product (executable, installer, menus, settings folder) is named FileRecast.
 
 | Folder | Contents |
 | --- | --- |
@@ -24,13 +26,13 @@ Requirements:
 - Visual Studio 2022 with the **.NET desktop development** and **Desktop development with C++** workloads (including a Windows 10/11 SDK)
 - For the installer: the [HeatWave extension](https://marketplace.visualstudio.com/items?itemName=FireGiant.FireGiantHeatWaveDev17) for WiX 5 (WiX itself comes from NuGet)
 
-Open `FileConverter.sln`, select **Release | x64** and build. The installer is written to `Installer/bin/x64/Release/FileConverter-setup.msi`. From a Developer PowerShell:
+Open `FileConverter.sln`, select **Release | x64** and build. The installer is written to `Installer/bin/x64/Release/FileRecast-setup.msi`. From a Developer PowerShell:
 
 ```powershell
 msbuild FileConverter.sln -p:Configuration=Release -p:Platform=x64 -restore
 ```
 
-ffmpeg is extracted from `Middleware/ffmpeg/ffmpeg.zip` next to `FileConverter.exe` during the build.
+ffmpeg is extracted from `Middleware/ffmpeg/ffmpeg.zip` next to `FileRecast.exe` during the build.
 
 ## Checks
 
@@ -39,7 +41,7 @@ Every push and pull request is built by GitHub Actions ([build.yml](.github/work
 - Release x64 build of the application, the Explorer extension and the installer, with the .NET code analyzers (warnings are listed in the run summary).
 - Explorer extension tests (`Application/FileConverterShell/tests`): reading the presets, classic and Windows 11 menus, and a check that the DLL only depends on Windows.
 - Static checks with [Tools/CodeCheck](Tools/CodeCheck/README.md). Run them locally with `dotnet run -c Release --project Tools/CodeCheck -- .`
-- ffmpeg smoke tests ([Tools/ffmpeg-smoke-test.ps1](Tools/ffmpeg-smoke-test.ps1)): the bundled ffmpeg must accept the command lines File Converter generates and know every GPU encoder option it uses.
+- ffmpeg smoke tests ([Tools/ffmpeg-smoke-test.ps1](Tools/ffmpeg-smoke-test.ps1)): the bundled ffmpeg must accept the command lines FileRecast generates and know every GPU encoder option it uses.
 - Output file name template tests ([Tests/PathHelpers.Tests.ps1](Tests/PathHelpers.Tests.ps1)).
 
 The installer of each run is available as a download (artifact) on the run's page, which is handy for testing a change before it's released.
@@ -60,7 +62,7 @@ The repository uses **immutable releases**: once published, a release can't rece
 
 ## Code signing
 
-The build signs `FileConverter.exe`, `FileConverterExtension.dll`, `FileConverterShell.dll` and the installer with [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) as soon as its credentials are configured (repository **Settings > Secrets and variables > Actions**). Without them, unsigned files are built and SmartScreen warns when installing.
+The build signs `FileRecast.exe`, `FileConverterExtension.dll`, `FileConverterShell.dll` and the installer with [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/) as soon as its credentials are configured (repository **Settings > Secrets and variables > Actions**). Without them, unsigned files are built and SmartScreen warns when installing.
 
 - Secrets: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` (an app registration with the "Artifact Signing Certificate Profile Signer" role on the signing account).
 - Variables: `SIGNING_ENDPOINT` (for example `https://eus.codesigning.azure.net/`), `SIGNING_ACCOUNT`, `SIGNING_PROFILE`.

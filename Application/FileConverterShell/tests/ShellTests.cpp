@@ -110,7 +110,7 @@ namespace
     {
         for (int position = 0; position < GetMenuItemCount(menu); ++position)
         {
-            if (GetMenuItemText(menu, position) == L"File Converter")
+            if (GetMenuItemText(menu, position) == L"FileRecast")
             {
                 return GetSubMenu(menu, position);
             }
@@ -275,7 +275,7 @@ namespace
         IShellItemArray* unknownItems = CreateItemArray({ unknownFile });
 
         LPWSTR title = nullptr;
-        Check(SUCCEEDED(command->GetTitle(flacItems, &title)) && title != nullptr && std::wstring(title) == L"File Converter", "Windows 11 menu: title");
+        Check(SUCCEEDED(command->GetTitle(flacItems, &title)) && title != nullptr && std::wstring(title) == L"FileRecast", "Windows 11 menu: title");
         CoTaskMemFree(title);
 
         LPWSTR icon = nullptr;
@@ -341,13 +341,13 @@ int wmain(int argc, wchar_t** argv)
         return 2;
     }
 
-    // The extension finds the settings next to FileConverter.exe: set up a fake installation next to this executable.
+    // The extension finds the settings next to FileRecast.exe: set up a fake installation next to this executable.
     wchar_t executablePath[MAX_PATH] = {};
     GetModuleFileNameW(nullptr, executablePath, ARRAYSIZE(executablePath));
     PathRemoveFileSpecW(executablePath);
     std::wstring installDirectory = executablePath;
     CopyFileW(defaultSettingsPath.c_str(), (installDirectory + L"\\Settings.default.xml").c_str(), FALSE);
-    CopyFileW(argv[0], (installDirectory + L"\\FileConverter.exe").c_str(), FALSE);
+    CopyFileW(argv[0], (installDirectory + L"\\FileRecast.exe").c_str(), FALSE);
 
     std::wstring flacFile = CreateTestFile(L"song.flac");
     std::wstring pdfFile = CreateTestFile(L"document.pdf");

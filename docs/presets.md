@@ -1,13 +1,13 @@
 # Presets and settings
 
-A **preset** is one entry of the File Converter menu, for example **To Mp4** or **Scale 75% > To Jpg**. Each preset holds:
+A **preset** is one entry of the FileRecast menu, for example **To Mp4** or **Scale 75% > To Jpg**. Each preset holds:
 
 - the input file types it accepts,
 - the output format and its options (quality, codec, scaling, ...),
 - where the output file goes and how it is named,
 - what happens to the original file after a successful conversion.
 
-Open **File Converter Settings** from the Start menu (or **Configure presets...** in the File Converter menu) to change them. Changes apply when you click **Save**.
+Open **FileRecast Settings** from the Start menu (or **Configure presets...** in the FileRecast menu) to change them. Changes apply when you click **Save**.
 
 ## Managing presets
 
@@ -60,15 +60,15 @@ The settings window shows the output path for a sample input while you type. If 
 The **Application** tab holds the options shared by all presets:
 
 - **Language** of the interface.
-- **Theme**: same as Windows, light or dark (applies the next time File Converter opens).
+- **Theme**: same as Windows, light or dark (applies the next time FileRecast opens).
 - **Maximum number of simultaneous conversions**: how many files are converted at the same time.
 - **Hardware acceleration mode**: **Automatic** tries the NVIDIA, AMD and Intel encoders available on the computer and uses the first one that works, or the processor if none does. You can also force a specific one, or choose **Off**.
 - **Use the CPU if GPU encoding fails**: retries a failed GPU conversion on the processor.
 - **Automatically exit when all conversions finished**, after the waiting duration you set.
 - **Copy files in clipboard after conversion**, to paste the results right away.
-- **Automatically check for updates when File Converter starts**.
+- **Automatically check for updates when FileRecast starts**.
 
-Your settings are saved in `%LOCALAPPDATA%\FileConverter\Settings.user.xml`.
+Your settings are saved in `%LOCALAPPDATA%\FileRecast\Settings.user.xml`.
 
 ## Supported file formats
 

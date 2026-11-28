@@ -1,6 +1,7 @@
 ﻿// <copyright file="Application.xaml.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
-/*  File Converter - This program allow you to convert file format to another.
+/*  FileRecast - This program allow you to convert file format to another.
+    Based on File Converter, created by Adrien Allard (https://github.com/Tichau/FileConverter).
     Copyright (C) 2026 Adrien Allard
     email: adrien.allard.pro@gmail.com
 
@@ -225,9 +226,9 @@ namespace FileConverter
         private void Initialize()
         {
 #if BUILD32
-            Diagnostics.Debug.Log("File Converter v" + ApplicationVersion.ToString() + " (32 bits)");
+            Diagnostics.Debug.Log("FileRecast v" + ApplicationVersion.ToString() + " (32 bits)");
 #else
-            Diagnostics.Debug.Log("File Converter v" + ApplicationVersion.ToString() + " (64 bits)");
+            Diagnostics.Debug.Log("FileRecast v" + ApplicationVersion.ToString() + " (64 bits)");
 #endif
 
             // Retrieve arguments.
@@ -307,7 +308,7 @@ namespace FileConverter
                                     index++;
                                 }
 
-                                Helpers.CleanupLegacyShellExtension();
+                                // The former .NET extension is not removed here: the original File Converter, if installed, still uses it.
                                 if (!Helpers.UnregisterExplorerPackage())
                                 {
                                     Debug.Log("Failed to remove the Windows 11 context menu package.");
@@ -372,7 +373,7 @@ namespace FileConverter
                                 }
 
                                 // The explorer extension writes the list in the temp folder when the command line is too long: it is not needed anymore.
-                                if (Path.GetFileName(fileListPath).StartsWith("file-converter-input-list", StringComparison.OrdinalIgnoreCase) &&
+                                if (Path.GetFileName(fileListPath).StartsWith("filerecast-input-list", StringComparison.OrdinalIgnoreCase) &&
                                     string.Equals(Path.GetFullPath(Path.GetDirectoryName(fileListPath)).TrimEnd('\\'), Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                                 {
                                     PathHelpers.TryDeleteFile(fileListPath);
@@ -414,7 +415,7 @@ namespace FileConverter
             ISettingsService settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
             if (settingsService.Settings == null)
             {
-                Debug.LogError(errorCode: 0x04, "Can't load File Converter settings. The application will now shutdown, if you want to fix the problem yourself please edit or delete the file: C:\\Users\\UserName\\AppData\\Local\\FileConverter\\Settings.user.xml.");
+                Debug.LogError(errorCode: 0x04, "Can't load FileRecast settings. The application will now shutdown, if you want to fix the problem yourself please edit or delete the file: C:\\Users\\UserName\\AppData\\Local\\FileRecast\\Settings.user.xml.");
                 Application.AskForShutdown();
                 return;
             }

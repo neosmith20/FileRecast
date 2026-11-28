@@ -136,7 +136,7 @@
     <value>Àudio</value>
   </data>
   <data name="AutomaticallyCheckForUpdates" xml:space="preserve">
-    <value>Cercar actualitzacions de forma automàtica quan s'executa File Converter</value>
+    <value>Cercar actualitzacions de forma automàtica quan s'executa FileRecast</value>
   </data>
   <data name="AutomaticallyExitWhenAllConversionsFinished" xml:space="preserve">
     <value>Sortir automàticament en acabar les conversions</value>
@@ -166,10 +166,10 @@
     <value>Obrir documentació</value>
   </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
-    <value>L'actualització es descarregarà en segon pla i s'instal·larà quan sortiu de File Converter.</value>
+    <value>L'actualització es descarregarà en segon pla i s'instal·larà quan sortiu de FileRecast.</value>
   </data>
   <data name="DownloadAndInstallButtonTitle" xml:space="preserve">
-    <value>Instal·lar en sortir de File Converter</value>
+    <value>Instal·lar en sortir de FileRecast</value>
   </data>
   <data name="Encoding" xml:space="preserve">
     <value>Codificació:</value>
@@ -178,13 +178,13 @@
     <value>Vel. de codificació:</value>
   </data>
   <data name="FileConverterStartHelp1" xml:space="preserve">
-    <value>File Converter és una extensió de la "shell" de Windows.</value>
+    <value>FileRecast és una extensió de la "shell" de Windows.</value>
   </data>
   <data name="FileConverterStartHelp2" xml:space="preserve">
     <value>Això vol dir que està integrat a l'Explorador de Windows.</value>
   </data>
   <data name="FileConverterStartHelp3" xml:space="preserve">
-    <value>Per utilitzar File Converter, obriu l'Explorador de Windows i feu clic dret en qualsevol fitxer. Al menú contextual, utilitzeu directament les ordres de File Converter (consulteu el fitxer "readme" per a la llista completa de formats de fitxer compatibles).</value>
+    <value>Per utilitzar FileRecast, obriu l'Explorador de Windows i feu clic dret en qualsevol fitxer. Al menú contextual, utilitzeu directament les ordres de FileRecast (consulteu el fitxer "readme" per a la llista completa de formats de fitxer compatibles).</value>
   </data>
   <data name="FileNameTemplate" xml:space="preserve">
     <value>Plantilla de nom de fitxer</value>
@@ -214,10 +214,10 @@
     <value>No fer res</value>
   </data>
   <data name="InstallButtonDescription" xml:space="preserve">
-    <value>Actualització descarregada. S'instal·larà quan sortiu de File Converter.</value>
+    <value>Actualització descarregada. S'instal·larà quan sortiu de FileRecast.</value>
   </data>
   <data name="InstallButtonTitle" xml:space="preserve">
-    <value>Instal·lar en sortir de File Converter</value>
+    <value>Instal·lar en sortir de FileRecast</value>
   </data>
   <data name="IssueButtonDescription" xml:space="preserve">
     <value>Informar d'un problema</value>
@@ -317,13 +317,13 @@ Useu May per a la versió en majúscules</value>
     <value>Rotació de 270° en el sentit de les agulles del rellotge</value>
   </data>
   <data name="UpgradeAvailable" xml:space="preserve">
-    <value>Hi ha una actualització disponible per a File Converter. Es recomana instal·lar-la el més aviat possible!</value>
+    <value>Hi ha una actualització disponible per a FileRecast. Es recomana instal·lar-la el més aviat possible!</value>
   </data>
   <data name="UpgradeDownloadInProgress" xml:space="preserve">
     <value>Descarregant actualització...</value>
   </data>
   <data name="UpgradeWindowTitle" xml:space="preserve">
-    <value>Actualitzacions de File Converter</value>
+    <value>Actualitzacions de FileRecast</value>
   </data>
   <data name="VideoEncodingQualityTooltip" xml:space="preserve">
     <value>Defineix la relació entre mida del fitxer i qualitat de vídeo. Com més baix sigui el valor, més petit i de pitjor qualitat serà el fitxer resultant i viceversa.</value>

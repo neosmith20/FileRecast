@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>FileConverter</RootNamespace>
-    <AssemblyName>FileConverter</AssemblyName>
+    <AssemblyName>FileRecast</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
@@ -447,7 +447,7 @@ exit 0</PostBuildEvent>
   </PropertyGroup>
   <!--
     ffmpeg.exe is bigger than the 100 MB file size limit of GitHub: it is stored compressed in Middleware/ffmpeg/ffmpeg.zip
-    and extracted next to FileConverter.exe at build time (see .github/workflows/update-ffmpeg.yml to update it).
+    and extracted next to FileRecast.exe at build time (see .github/workflows/update-ffmpeg.yml to update it).
   -->
   <PropertyGroup>
     <FFmpegMiddlewareDirectory>$(MSBuildProjectDirectory)\..\..\Middleware\ffmpeg\</FFmpegMiddlewareDirectory>

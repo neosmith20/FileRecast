@@ -157,7 +157,7 @@ namespace FileConverterShell
         wchar_t modulePath[MAX_PATH * 2] = {};
         GetModuleFileNameW(moduleInstance, modulePath, ARRAYSIZE(modulePath));
 
-        LSTATUS status = SetStringValue(HKEY_LOCAL_MACHINE, clsidKey, nullptr, L"File Converter context menu");
+        LSTATUS status = SetStringValue(HKEY_LOCAL_MACHINE, clsidKey, nullptr, L"FileRecast context menu");
         if (status == ERROR_SUCCESS)
         {
             status = SetStringValue(HKEY_LOCAL_MACHINE, clsidKey + L"\\InprocServer32", nullptr, modulePath);
@@ -175,7 +175,7 @@ namespace FileConverterShell
 
         if (status == ERROR_SUCCESS)
         {
-            status = SetStringValue(HKEY_LOCAL_MACHINE, approvedKey, ContextMenuClsidString, L"File Converter context menu");
+            status = SetStringValue(HKEY_LOCAL_MACHINE, approvedKey, ContextMenuClsidString, L"FileRecast context menu");
         }
 
         if (status == ERROR_SUCCESS)

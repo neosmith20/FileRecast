@@ -136,7 +136,7 @@
     <value>Dźwięk</value>
   </data>
   <data name="AutomaticallyCheckForUpdates" xml:space="preserve">
-    <value>Automatycznie sprawdzaj aktualizacje przy uruchomieniu File Converter</value>
+    <value>Automatycznie sprawdzaj aktualizacje przy uruchomieniu FileRecast</value>
   </data>
   <data name="AutomaticallyExitWhenAllConversionsFinished" xml:space="preserve">
     <value>Automatycznie zamknij po zakończeniu wszystkich konwersji</value>
@@ -166,10 +166,10 @@
     <value>Otwórz dokumentację</value>
   </data>
   <data name="DownloadAndInstallButtonDescription" xml:space="preserve">
-    <value>Aktualizacja zostanie pobrana w tle i zainstalowana po zamknięciu File Converter.</value>
+    <value>Aktualizacja zostanie pobrana w tle i zainstalowana po zamknięciu FileRecast.</value>
   </data>
   <data name="DownloadAndInstallButtonTitle" xml:space="preserve">
-    <value>Zainstaluj, gdy zamknę File Converter</value>
+    <value>Zainstaluj, gdy zamknę FileRecast</value>
   </data>
   <data name="Encoding" xml:space="preserve">
     <value>Kodowanie :</value>
@@ -178,13 +178,13 @@
     <value>Prędkość kodowania :</value>
   </data>
   <data name="FileConverterStartHelp1" xml:space="preserve">
-    <value>File Converter to rozszerzenie powłoki systemowej.</value>
+    <value>FileRecast to rozszerzenie powłoki systemowej.</value>
   </data>
   <data name="FileConverterStartHelp2" xml:space="preserve">
     <value>Oznacza to, że jest zintegrowany z eksploratorem Windows.</value>
   </data>
   <data name="FileConverterStartHelp3" xml:space="preserve">
-    <value>Aby użyć File Converter, otwórz eksplorator i kliknij prawym przyciskiem myszy dowolny plik, aby otworzyć menu kontekstowe, w którym znajdziesz polecenia File Converter (zobacz plik readme, aby zobaczyć listę zgodnych formatów plików).</value>
+    <value>Aby użyć FileRecast, otwórz eksplorator i kliknij prawym przyciskiem myszy dowolny plik, aby otworzyć menu kontekstowe, w którym znajdziesz polecenia FileRecast (zobacz plik readme, aby zobaczyć listę zgodnych formatów plików).</value>
   </data>
   <data name="FileNameTemplate" xml:space="preserve">
     <value>Szablon nazwy pliku</value>
@@ -214,10 +214,10 @@
     <value>Brak</value>
   </data>
   <data name="InstallButtonDescription" xml:space="preserve">
-    <value>Aktualizacja została pobrana. Zamknij File Converter i zainstaluj teraz aktualizację.</value>
+    <value>Aktualizacja została pobrana. Zamknij FileRecast i zainstaluj teraz aktualizację.</value>
   </data>
   <data name="InstallButtonTitle" xml:space="preserve">
-    <value>Zainstaluj, gdy zamknę File Converter</value>
+    <value>Zainstaluj, gdy zamknę FileRecast</value>
   </data>
   <data name="IssueButtonDescription" xml:space="preserve">
     <value>Zgłoś problem</value>
@@ -317,13 +317,13 @@ użyj wielkich liter dla wersji z wielkiej litery</value>
     <value>Obrót o 90° w prawo</value>
   </data>
   <data name="UpgradeAvailable" xml:space="preserve">
-    <value>Dostępna jest aktualizacja dla File Converter. Zaleca się jej jak najszybszą instalację!</value>
+    <value>Dostępna jest aktualizacja dla FileRecast. Zaleca się jej jak najszybszą instalację!</value>
   </data>
   <data name="UpgradeDownloadInProgress" xml:space="preserve">
     <value>Pobieranie aktualizacji w toku...</value>
   </data>
   <data name="UpgradeWindowTitle" xml:space="preserve">
-    <value>Aktualizacje File Converter</value>
+    <value>Aktualizacje FileRecast</value>
   </data>
   <data name="VideoEncodingQualityTooltip" xml:space="preserve">
     <value>Określ stosunek 'rozmiar pliku' do 'jakości wideo'. Niższa wartość da mniejszy plik, wyższa wartość da lepszą jakość wideo.</value>
@@ -578,7 +578,7 @@ użyj wielkich liter dla wersji z wielkiej litery</value>
     <value>Błąd</value>
   </data>
   <data name="ErrorCantLoadSettings" xml:space="preserve">
-    <value>Nie można wczytać ustawień użytkownika File Converter. Czy chcesz przywrócić ustawienia domyślne?</value>
+    <value>Nie można wczytać ustawień użytkownika FileRecast. Czy chcesz przywrócić ustawienia domyślne?</value>
   </data>
   <data name="CopyFilesInClipboardAfterConversion" xml:space="preserve">
     <value>Kopiuj pliki do schowka po konwersji</value>

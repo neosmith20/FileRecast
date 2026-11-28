@@ -1,6 +1,6 @@
 name: Update ffmpeg
 
-# Downloads a Windows ffmpeg "essentials" build from gyan.dev (the build already used by File Converter),
+# Downloads a Windows ffmpeg "essentials" build from gyan.dev (the build already used by FileRecast),
 # verifies its SHA-256 checksum, checks it with the smoke tests, commits it in Middleware/ffmpeg, then builds everything.
 #
 # Two ways to run it:

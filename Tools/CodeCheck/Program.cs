@@ -14,7 +14,7 @@ namespace FileConverter.CodeCheck
     using Microsoft.CodeAnalysis.CSharp;
 
     /// <summary>
-    /// Static checks of the File Converter repository. The real compilation is done on Windows by MSBuild (see .github/workflows/build.yml):
+    /// Static checks of the FileRecast repository. The real compilation is done on Windows by MSBuild (see .github/workflows/build.yml):
     /// these checks catch the mistakes the compiler does not see (missing project items, missing translations keys, invalid presets...)
     /// and can run on any OS.
     /// </summary>

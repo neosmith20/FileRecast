@@ -13,7 +13,7 @@ namespace FileConverter.Views
 
     /// <summary>
     /// Applies the light or dark theme to the application windows (github issue #771).
-    /// The theme is chosen at startup, before the first window opens: a change in the settings applies the next time File Converter opens.
+    /// The theme is chosen at startup, before the first window opens: a change in the settings applies the next time FileRecast opens.
     /// </summary>
     public static class ThemeManager
     {
@@ -108,7 +108,7 @@ namespace FileConverter.Views
 
         private static Uri GetResourceUri(string fileName)
         {
-            return new Uri($"pack://application:,,,/FileConverter;component/Views/Resources/{fileName}", UriKind.Absolute);
+            return new Uri($"pack://application:,,,/FileRecast;component/Views/Resources/{fileName}", UriKind.Absolute);
         }
 
         private static void Window_Loaded(object sender, RoutedEventArgs e)

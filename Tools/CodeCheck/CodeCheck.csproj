@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Static checks for the File Converter sources (runs on Windows, Linux and macOS):
+    Static checks for the FileRecast sources (runs on Windows, Linux and macOS):
     C# syntax (C# 7.3, the language version used by the .NET Framework projects), project/resource consistency,
     XML validity and default presets. See README.md in this folder to run it.
   -->

@@ -1,6 +1,6 @@
 // <copyright file="Common.h" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 //
-// Native explorer extension of File Converter.
+// Native explorer extension of FileRecast.
 // It replaces the former .NET (SharpShell) extension: a native extension does not load the .NET runtime in every process
 // that shows a file menu or a file dialog (github issue #783) and opens much faster (github issue #772).
 
@@ -35,7 +35,7 @@ namespace FileConverterShell
     HINSTANCE ModuleInstance();
     LONG ModuleReferenceCount();
 
-    // A conversion preset as described in the File Converter settings file.
+    // A conversion preset as described in the FileRecast settings file.
     struct Preset
     {
         std::wstring fullName;              // Full name, with the folders: "Folder/Sub folder/Name".
@@ -61,7 +61,7 @@ namespace FileConverterShell
     // Quotes a command line argument following the CommandLineToArgvW rules (exposed for the tests).
     std::wstring QuoteCommandLineArgument(const std::wstring& argument);
 
-    // Path of FileConverter.exe (from the registry, or next to this dll).
+    // Path of FileRecast.exe (from the registry, or next to this dll).
     std::wstring GetFileConverterPath();
 
     // Lowercase extension of a path, without dot (empty if none).
@@ -80,7 +80,7 @@ namespace FileConverterShell
     // Extensions of the selected files (files without extension are ignored).
     std::vector<std::wstring> GetSelectedExtensions(const std::vector<std::wstring>& selectedPaths);
 
-    // Starts File Converter.
+    // Starts FileRecast.
     void LaunchConversion(const std::wstring& presetFullName, const std::vector<std::wstring>& selectedPaths, HWND owner);
     void LaunchSettings(HWND owner);
 

@@ -101,7 +101,7 @@ jobs:
           # Smoke test: create a PDF, then render it to PNG (what ImageMagick does for PDF to image conversions).
           $test = Join-Path $env:RUNNER_TEMP 'gstest'
           New-Item -ItemType Directory -Path $test -Force | Out-Null
-          & $exe.FullName -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite "-sOutputFile=$test\test.pdf" -c "/Helvetica findfont 24 scalefont setfont 72 720 moveto (File Converter) show showpage"
+          & $exe.FullName -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite "-sOutputFile=$test\test.pdf" -c "/Helvetica findfont 24 scalefont setfont 72 720 moveto (FileRecast) show showpage"
           & $exe.FullName -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=png16m -r96 "-sOutputFile=$test\page%d.png" "$test\test.pdf"
           if (-not (Test-Path "$test\page1.png")) { Fail 'Ghostscript smoke test failed (PDF to PNG).' }
           Write-Host 'Ghostscript smoke test passed.'
