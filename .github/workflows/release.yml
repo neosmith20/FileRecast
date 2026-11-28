@@ -1,19 +1,19 @@
 name: Release
 
-# Publishes a release. Either:
-#  - on github.com: Releases > Draft a new release > tag "v2.3" (create it on main) > Publish release, or
-#  - push a tag named after the application version (for example v2.3 or v2.3.0).
-# It builds and tests everything (signed when code signing is configured), attaches the installer and the change log
-# to the release (creating it if needed), then updates version.xml on the default branch so the application proposes
-# the update to its users. Running it twice for the same tag is harmless.
+# Publishes a release of the version in Application/FileConverter/Properties/AssemblyInfo.cs. Either:
+#  - on github.com: Actions > Release > Run workflow (on main), or
+#  - push a tag named after the application version (for example v2.3.1).
+# It builds and tests everything (signed when code signing is configured), creates the release as a draft, attaches
+# the installer, then publishes it. The repository uses immutable releases: a published release can't receive files
+# anymore and its tag can never be reused, so don't publish releases by hand on github.com.
+# Finally it updates version.xml on the default branch so the application proposes the update to its users.
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
-  release:
-    types: [published]
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 permissions:
@@ -52,39 +52,53 @@ jobs:
           $ErrorActionPreference = 'Stop'
           function Fail([string]$message) { Write-Host "::error title=Release::$message"; exit 1 }
 
-          $tag = '${{ github.ref_name }}'
-          if ($tag -notmatch '^v(\d+)\.(\d+)(?:\.(\d+))?$') { Fail "Tag '$tag' is not a version (expected v2.3 or v2.3.0)." }
-          $major = [int]$Matches[1]; $minor = [int]$Matches[2]; $patch = if ($Matches[3]) { [int]$Matches[3] } else { 0 }
-
-          # The tag must match the version compiled in the application (Application/FileConverter/Properties/AssemblyInfo.cs).
-          git fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
-          $assemblyInfo = git show "${tag}:Application/FileConverter/Properties/AssemblyInfo.cs"
-          if (-not ($assemblyInfo -match "AssemblyVersion\(""$major\.$minor\.$patch\.0""\)")) { Fail "The application version in AssemblyInfo.cs does not match the tag $tag." }
-
+          $commit = '${{ github.sha }}'
+          git fetch --depth=1 origin $commit
+          $assemblyInfo = (git show "${commit}:Application/FileConverter/Properties/AssemblyInfo.cs") -join "`n"
+          if ($assemblyInfo -notmatch 'AssemblyVersion\("(\d+)\.(\d+)\.(\d+)\.0"\)') { Fail 'No AssemblyVersion("x.y.z.0") in AssemblyInfo.cs.' }
+          $major = [int]$Matches[1]; $minor = [int]$Matches[2]; $patch = [int]$Matches[3]
           $displayVersion = if ($patch -eq 0) { "$major.$minor" } else { "$major.$minor.$patch" }
+
+          if ('${{ github.event_name }}' -eq 'push') {
+            # The tag must match the version compiled in the application.
+            $tag = '${{ github.ref_name }}'
+            if ($tag -ne "v$displayVersion" -and $tag -ne "v$major.$minor.$patch") { Fail "The tag $tag does not match the application version $displayVersion (AssemblyInfo.cs)." }
+          } else {
+            if ('${{ github.ref_name }}' -ne '${{ github.event.repository.default_branch }}') { Fail 'Run the release from the ${{ github.event.repository.default_branch }} branch.' }
+            $tag = "v$displayVersion"
+          }
+          Write-Host "Release $tag from $commit."
           $msi = Get-ChildItem artifact -Filter '*.msi' | Select-Object -First 1
           $assetName = "FileConverter-$displayVersion-x64-setup.msi"
           Copy-Item $msi.FullName $assetName
 
           # Release notes: the section of CHANGELOG.md for this version.
-          $changelog = (git show "${tag}:CHANGELOG.md") -join "`n"
+          $changelog = (git show "${commit}:CHANGELOG.md") -join "`n"
           $section = [regex]::Match($changelog, "(?ms)^## Version $([regex]::Escape($displayVersion))\s*\n(.*?)(?=^## Version |\z)").Groups[1].Value.Trim()
           if (-not $section) { Fail "No '## Version $displayVersion' section in CHANGELOG.md." }
           $signed = (Get-AuthenticodeSignature $assetName).Status -eq 'Valid'
           if (-not $signed) { $section += "`n`n> The installer is not code-signed yet: Windows SmartScreen may show a warning (More info > Run anyway)." }
           Set-Content -Path notes.md -Value $section -Encoding utf8
 
-          # The release may already exist (published on github.com): then attach the installer, and the notes if it has none.
-          $existing = gh release view $tag --json body,isDraft 2>$null | ConvertFrom-Json
+          # Immutable releases: create a draft, attach the installer, then publish (a published release can't receive files).
+          $existing = gh release view $tag --json isDraft,assets 2>$null | ConvertFrom-Json
+          if ($existing -and -not $existing.isDraft) { Fail "Release $tag is already published: increase the version in AssemblyInfo.cs, Installer/Product.wxs, Installer/Installer.wixproj and CHANGELOG.md, then run the release again." }
           if ($existing) {
+            # Draft left by a previous run that stopped: complete it.
             gh release upload $tag $assetName --clobber
-            if ($LASTEXITCODE -ne 0) { Fail 'Could not attach the installer to the release.' }
-            if ([string]::IsNullOrWhiteSpace($existing.body)) { gh release edit $tag --title "File Converter $displayVersion" --notes-file notes.md }
+            if ($LASTEXITCODE -ne 0) { Fail 'Could not attach the installer to the draft release.' }
+            gh release edit $tag --title "File Converter $displayVersion" --notes-file notes.md
           } else {
-            gh release create $tag $assetName --title "File Converter $displayVersion" --notes-file notes.md --verify-tag
-            if ($LASTEXITCODE -ne 0) { Fail 'Could not create the GitHub release.' }
+            gh release create $tag $assetName --draft --target $commit --title "File Converter $displayVersion" --notes-file notes.md
+            if ($LASTEXITCODE -ne 0) { Fail 'Could not create the draft release.' }
           }
 
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { Fail 'Could not publish the release.' }
+          $published = gh release view $tag --json assets | ConvertFrom-Json
+          if (-not ($published.assets | Where-Object { $_.name -eq $assetName })) { Fail "The published release has no $assetName." }
+
+          "tag=$tag" | Out-File $env:GITHUB_OUTPUT -Append
           "major=$major" | Out-File $env:GITHUB_OUTPUT -Append
           "minor=$minor" | Out-File $env:GITHUB_OUTPUT -Append
           "patch=$patch" | Out-File $env:GITHUB_OUTPUT -Append
@@ -107,5 +121,5 @@ jobs:
           git add version.xml
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host 'version.xml already up to date.'; exit 0 }
-          git commit -m "Publish version ${{ github.ref_name }} (version.xml)"
+          git commit -m "Publish version ${{ steps.release.outputs.tag }} (version.xml)"
           git push origin HEAD:${{ github.event.repository.default_branch }}

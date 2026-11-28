@@ -49,7 +49,7 @@ Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/wor
 
 ### Releases
 
-On GitHub, open **Releases > Draft a new release**, type a new tag named after the application version (for example `v2.3`, matching `AssemblyVersion` in `Application/FileConverter/Properties/AssemblyInfo.cs`) created on `main`, and click **Publish release** (pushing the tag with git works too). The [release workflow](.github/workflows/release.yml) builds and tests everything, attaches the installer and the change log of this version to the release (after a few minutes), then updates `version.xml` on the default branch: installed copies of File Converter check this file once a day and offer the update.
+Set the new version in `Application/FileConverter/Properties/AssemblyInfo.cs`, `Installer/Product.wxs`, `Installer/Installer.wixproj` and add its `## Version x.y.z` section to `CHANGELOG.md`. Then on GitHub open **Actions > Release > Run workflow** (branch `main`). The [release workflow](.github/workflows/release.yml) builds and tests everything, creates the release as a draft, attaches the installer and the change log, publishes it and updates `version.xml` so installed copies propose the update. The repository uses immutable releases: don't publish releases by hand on github.com (a release published without its installer can't receive it afterwards, and its version number can never be used again).
 
 ### Code signing
 
