@@ -1,8 +1,12 @@
-# FileRecast
+<p align="center">
+  <img src="Resources/FileRecast-logo.png" alt="FileRecast" width="320">
+</p>
 
-[![Build](https://github.com/neosmith20/FileRecast/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/neosmith20/FileRecast/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/neosmith20/FileRecast?label=release)](https://github.com/neosmith20/FileRecast/releases/latest)
-[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE.md)
+<p align="center">
+  <a href="https://github.com/neosmith20/FileRecast/actions/workflows/build.yml"><img src="https://github.com/neosmith20/FileRecast/actions/workflows/build.yml/badge.svg?branch=main" alt="Build"></a>
+  <a href="https://github.com/neosmith20/FileRecast/releases/latest"><img src="https://img.shields.io/github/v/release/neosmith20/FileRecast?label=release" alt="Latest release"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL v3"></a>
+</p>
 
 Convert and compress files from the Windows Explorer context menu: select one or more files, right-click, pick a preset, done.
 

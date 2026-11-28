@@ -341,6 +341,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\ApplicationIcon.ico" />
+    <Resource Include="Resources\ApplicationIcon.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\DownloadIcon.png" />
